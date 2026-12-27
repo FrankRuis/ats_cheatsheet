@@ -876,14 +876,14 @@ table.data-table tr.suggestor-row-dimmed td img {
 
 /* Font awesome icons */
 
-h1 > a > .svg-inline--fa {
+h1 > a > .fa-github {
     font-size: 20pt;
     color: var(--ats-gold, #a79372);
     float: right;
     padding: 10px 15px 0px 0px
 }
 
-h1 > a > .svg-inline--fa:hover {
+h1 > a > .fa-github:hover {
     color: var(--ats-default, #e0e0d0);
 }
 

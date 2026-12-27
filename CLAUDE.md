@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A static, client-side cheatsheet for the game *Against the Storm*, published at https://frankruis.github.io/ats_cheatsheet/. It has no server, build step, linter or tests. It must keep working when `index.html` is opened directly from disk.
 
-All app code is one `<script type="text/babel">` block in `index.html`. React 17, Babel standalone, `react-beautiful-dnd` and Font Awesome come from CDNs.
+All app code is one `<script type="text/babel">` block in `index.html`. React 17 (production build), Babel standalone, `react-beautiful-dnd` and Font Awesome (CSS only) come from CDNs.
 
 After a data update, set `DATA_VERSION` and `DATA_UPDATED` in `index.html` (and the static fallback text and README). `VersionStatus` compares `DATA_VERSION` with release titles in Steam's news feed, fetched by JSONP, and warns visitors when the game is newer.
 
@@ -36,17 +36,14 @@ The site covers normal play, so World Event buildings (Field Engineering Station
 
 ## Architecture of `index.html`
 
-Two separate React trees:
+One React tree mounted in `#app`. `App` owns the selections that several components use (ingredient, reverse toggle, species, building categories) and renders two blocks:
 
-- `#block_1`: `DraggableContainer`, holding `IngredientGrid` and `NeedsGrid`.
+- `#block_1`: `DraggableContainer`, holding `IngredientGrid` and `NeedsGrid`. It stores only the panel order; `App` passes the panels in.
 - `#block_2`: `TabsComponent`, with `DataTable` (Buildings), `OverlappingNeeds` (Needs Info), `SuggestorContent` and `BestBuildings`. Only the active tab is mounted.
 
-Components mostly communicate through the DOM, not props or context:
+Every icon click goes through `App`'s `select(name)`, which takes a species, need or good name. Components get state and `onSelect` as props; do not reach into another component through the DOM.
 
-- Icons in the two grids have the good or species name as their element `id`. Other components call `document.getElementById(name).click()` to select them.
-- `DataTable` filters by ingredient by reading the `.icon-active` element. `IngredientGrid` makes it re-render by clicking `#AllButton`, which exists only while the Buildings tab is mounted.
-- Species selection reaches `BestBuildings` through `window.currentSpeciesSelection` and the `speciesSelection` window event.
-- `SuggestorContent` keeps its own species selection, independent of `NeedsGrid`.
+`SuggestorContent` keeps its own species selection, independent of `NeedsGrid`.
 
 `FORMATTED_BUILDINGS` is built once at load and shared by the building tables. Building it also adds `icon_path` and `grade` to the recipe products in `BUILDINGS`.
 

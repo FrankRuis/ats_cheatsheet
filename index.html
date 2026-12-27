@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Against the Storm Cheatsheet</title>
     <link rel="icon" href="img/ats.ico"/>
-	<link rel="stylesheet" href="css/style.css?v=1.11.5">
+	<link rel="stylesheet" href="css/style.css?v=ui-cleanup">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react@17/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/react-beautiful-dnd@13.1.1/dist/react-beautiful-dnd.min.js"></script>
     <script type="text/javascript" src="js/goods.json?v=1.11.5"></script>
@@ -20,16 +19,7 @@
         <h1 id="firstHeading" class="firstHeading mw-first-heading"><span class="mw-page-title-main">Against the Storm Cheatsheet</span> <a href="https://github.com/FrankRuis/ats_cheatsheet" target="_blank"><i class="fa-brands fa-github"></i></a></h1>
 		<div class="data-version" id="data-version">Game data: 1.11.5 · Updated December 2026</div>
 
-        <div class="container-block" id="block_1">
-
-        </div>
-		
-		<hr>
-		
-        <div class="container-block" id="block_2">
-
-        </div>
-		
+        <div id="app"></div>
 
         <!-- React code -->
         <script type="text/babel">
@@ -209,7 +199,7 @@
                     for (const req in BUILDINGS[building]["requiredGoods"]) {
                         var n = BUILDINGS[building]["requiredGoods"][req]["name"];
                         var reqGood = GOODS[n];
-                        cost.push({"amount": BUILDINGS[building]["requiredGoods"][req]["amount"], "icon_path": reqGood["icon_path"], "name": reqGood["displayName"]});
+                        cost.push({"id": n, "amount": BUILDINGS[building]["requiredGoods"][req]["amount"], "icon_path": reqGood["icon_path"], "name": reqGood["displayName"]});
                     }
 
                     formattedBuildings.push({
@@ -228,44 +218,10 @@
             const { formattedBuildings: FORMATTED_BUILDINGS, per_cat: PER_CAT } = buildFormattedBuildings();
 
             // Ingredients
-            const IngredientGrid = ({ rows, columns }) => {
-				const savedIngredientState = loadSavedState();
-				const initialActiveElement = savedIngredientState.activeIngredient in GOODS ? savedIngredientState.activeIngredient : null;
-				const initialReverseIngredients = savedIngredientState.reverseIngredients === true;
-				const [highlightedSet, setHighlightedSet] = useState(initialActiveElement
-					? (initialReverseIngredients ? GOODS[initialActiveElement]['reverse_set'] : GOODS[initialActiveElement]['ingredient_sets'])
-					: null);
-				const [activeElement, setActiveElement] = useState(initialActiveElement);
-				const [reverseIngredients, setReverseIngredients] = useState(initialReverseIngredients);
-
-                const handleIconClick = (iconName) => {
-					const newHighlightedSet = reverseIngredients ? GOODS[iconName]['reverse_set'] : GOODS[iconName]['ingredient_sets'];
-					let newActiveElement = iconName;
-                    if (highlightedSet) {
-                        if (highlightedSet.includes(iconName) || activeElement === iconName) {
-                            setHighlightedSet(null);
-                            setActiveElement(null);
-							newActiveElement = null;
-                        } else {
-                            setHighlightedSet(newHighlightedSet);
-                            setActiveElement(iconName);
-                        }
-                    } else {
-                        setHighlightedSet(newHighlightedSet);
-                        setActiveElement(iconName);
-                    }
-					saveState({ activeIngredient: newActiveElement });
-					document.getElementById("AllButton").click();
-                };
-
-				const handleReverseChange = (event) => {
-					const checked = event.target.checked;
-					setReverseIngredients(checked);
-					saveState({ reverseIngredients: checked });
-					if (activeElement) {
-						setHighlightedSet(checked ? GOODS[activeElement]['reverse_set'] : GOODS[activeElement]['ingredient_sets']);
-					}
-				};
+            const IngredientGrid = ({ rows, columns, activeElement, reverseIngredients, onSelect, onReverseChange }) => {
+				const highlightedSet = activeElement
+					? GOODS[activeElement][reverseIngredients ? 'reverse_set' : 'ingredient_sets']
+					: null;
 
                 const isIconHighlighted = (iconName) => {
                     if (!highlightedSet || !activeElement) return true;
@@ -306,7 +262,7 @@
                         {"Ingredient Grid"}
                         <label className="switch tooltip">
                             <span className="tooltiptext">Requires / Needed for</span>
-							<input type="checkbox" id="reverse-ingredients" checked={reverseIngredients} onChange={handleReverseChange} />
+							<input type="checkbox" id="reverse-ingredients" checked={reverseIngredients} onChange={(event) => onReverseChange(event.target.checked)} />
                             <span className="slider slider-round"></span>
                         </label>
                     </div>
@@ -317,7 +273,7 @@
                                     <div
                                     key={iconName}
                                     className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? (isIconMainHighlighted(iconName) ? ' icon-active' : '') : ' icon-inactive'}`}
-                                    onClick={() => handleIconClick(iconName)}
+                                    onClick={() => onSelect(iconName)}
                                     style={{ borderTop: (isIconHighlighted(iconName) && activeElement && activeElement != iconName) ? '5px solid ' + getColor(iconName) : '5px solid rgba(0, 0, 0, 0)' }}
                                     id={iconName}
                                     >
@@ -335,19 +291,12 @@
             };
 
             // Needs
-            const NeedsGrid = ({ rows, columns }) => {
-				const savedSpecies = loadSavedState().species;
-				const initialActiveSpecies = Array.isArray(savedSpecies)
-					? savedSpecies.filter(name => name in SPECIES).slice(0, MAX_SPECIES)
-					: [];
-				const [highlightedSet, setHighlightedSet] = useState(initialActiveSpecies.length > 0
-					? initialActiveSpecies.map(name => [...SPECIES[name], name])
-					: null);
-				const [activeSpecies, setActiveSpecies] = useState(initialActiveSpecies.length > 0 ? initialActiveSpecies : null);
-				window.currentSpeciesSelection = activeSpecies ? [...activeSpecies] : [];
+            const NeedsGrid = ({ rows, columns, activeSpecies, onSelect }) => {
+				const hasSelection = activeSpecies.length > 0;
+				const highlightedSet = activeSpecies.map(name => [...SPECIES[name], name]);
 
                 const getColors = (iconName) => {
-                    if (!highlightedSet || !activeSpecies) return [];
+                    if (!hasSelection) return [];
                     var colors = ['purple', 'orange', 'green', 'deepskyblue'];
                     var active_colors = [];
                     for (let i = 0; i < highlightedSet.length; i++) {
@@ -377,58 +326,9 @@
 					return '';
 				};
 
-                const handleIconClick = (iconName) => {
-                    if (!(iconName in SPECIES)) {
-                        if (iconName in NEEDTRANS) iconName = NEEDTRANS[iconName];
-                        document.getElementById(iconName).click()
-                        return;
-                    }
-
-					var newActiveSpecies = activeSpecies ? [...activeSpecies] : null;
-                    if (activeSpecies) {
-                        if (activeSpecies.includes(iconName)) {
-                            if (activeSpecies.length == 1) {
-                                newActiveSpecies = null;
-                                setActiveSpecies(newActiveSpecies);
-                            } else {
-                                newActiveSpecies.splice(newActiveSpecies.indexOf(iconName), 1);
-                                setActiveSpecies(newActiveSpecies);
-                            }
-                        } else {
-                            if (activeSpecies.length >= MAX_SPECIES) return;
-                            newActiveSpecies.push(iconName);
-                            setActiveSpecies(newActiveSpecies);
-                        }
-                    } else {
-                        newActiveSpecies = [iconName];
-                        setActiveSpecies(newActiveSpecies);
-                    }
-                    highlightNeeds(newActiveSpecies);
-
-                    // Broadcast for the Best Buildings tab (separate React tree)
-                    window.currentSpeciesSelection = newActiveSpecies ? [...newActiveSpecies] : [];
-					saveState({ species: window.currentSpeciesSelection });
-                    window.dispatchEvent(new CustomEvent('speciesSelection', { detail: window.currentSpeciesSelection }));
-                };
-
-                const highlightNeeds = (newActiveSpecies) => {
-                    var newHighlightedSet = null;
-                    if (newActiveSpecies) {
-                        for (const iconName of newActiveSpecies) {
-							var names = [...SPECIES[iconName], iconName];
-                            if (!newHighlightedSet) {
-                                newHighlightedSet = [names];
-                            } else {
-                                newHighlightedSet.push(names);
-                            }
-                        }
-                    }
-                    setHighlightedSet(newHighlightedSet);
-                }
-
                 const isIconHighlighted = (iconName) => {
-                    if (!highlightedSet || !activeSpecies) return true;
-                    return highlightedSet.flat().includes(iconName) || activeSpecies.includes(iconName);
+                    if (!hasSelection) return true;
+                    return highlightedSet.flat().includes(iconName);
                 };
 
                 // Generate grid layout from the SPECIES keys
@@ -468,8 +368,8 @@
                                     key={iconName}
                                     className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? '' : ' icon-inactive'}`}
 									id={iconName}
-                                    onClick={() => handleIconClick(iconName)}
-                                    style={{ borderTop: (isIconHighlighted(iconName) && activeSpecies) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && activeSpecies) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
+                                    onClick={() => onSelect(iconName)}
+                                    style={{ borderTop: (isIconHighlighted(iconName) && hasSelection) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && hasSelection) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
                                     >
                                         <img src={SPECIES_ICONS[iconName]} alt={iconName} title={iconName} />
                                     </div>
@@ -483,8 +383,8 @@
                                         <div
                                         key={iconName}
                                         className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? '' : ' icon-inactive'}${getSharedNeedClass(iconName)}`}
-                                        onClick={() => handleIconClick(iconName)}
-                                        style={{ borderTop: (isIconHighlighted(iconName) && activeSpecies) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && activeSpecies) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
+                                        onClick={() => onSelect(iconName)}
+                                        style={{ borderTop: (isIconHighlighted(iconName) && hasSelection) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && hasSelection) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
                                         >
                                             <img src={SPECIES_ICONS[iconName]} alt={iconName} title={iconName} />
                                         </div>
@@ -498,28 +398,19 @@
             };
 			
 			// Buildings data table
-			const DataTable = () => {
+			const DataTable = ({ activeIngredient, activeCats, setActiveCats, onSelect }) => {
 				const per_cat = PER_CAT;
 				const savedTableState = loadSavedState();
-				const categoryNames = Object.keys(per_cat);
-				const initialActiveCats = Array.isArray(savedTableState.activeCategories)
-					? [...new Set(savedTableState.activeCategories.map(category =>
-						['Resource Gathering', 'Extraction Building'].includes(category) ? 'Resource Acquisition' : category))]
-						.filter(category => categoryNames.includes(category))
-					: categoryNames;
 				const initialActiveFilts = Array.isArray(savedTableState.buildingFilters)
 					? savedTableState.buildingFilters.filter(filter => ['Products', 'Costs'].includes(filter))
 					: ['Products'];
-				const [data, setData] = useState(FORMATTED_BUILDINGS);
 				const [searchTerm, setSearchTerm] = useState(typeof savedTableState.buildingSearch === 'string' ? savedTableState.buildingSearch : '');
 				const [sortKey, setSortKey] = useState(['category', 'building', 'products', 'cost'].includes(savedTableState.sortKey) ? savedTableState.sortKey : 'category');
 				const [sortDirection, setSortDirection] = useState(['asc', 'desc'].includes(savedTableState.sortDirection) ? savedTableState.sortDirection : 'asc');
-				const [activeCats, setActiveCats] = useState(initialActiveCats);
 				const [activeFilts, setActiveFilts] = useState(initialActiveFilts);
 
 				useEffect(() => saveState({ buildingSearch: searchTerm }), [searchTerm]);
 				useEffect(() => saveState({ sortKey, sortDirection }), [sortKey, sortDirection]);
-				useEffect(() => saveState({ activeCategories: activeCats }), [activeCats]);
 				useEffect(() => saveState({ buildingFilters: activeFilts }), [activeFilts]);
 
 				const handleSearch = (event) => {
@@ -541,11 +432,7 @@
 					}
 				};
 				
-                const handleIconClick = (iconName) => {
-                    document.getElementById(iconName).click();
-                };
-
-				const sortedData = [...data].sort((a, b) => {
+				const sortedData = [...FORMATTED_BUILDINGS].sort((a, b) => {
 					if (!sortKey || sortDirection === null) return 0; // Check for null sortDirection
 
 					const aValue = a[sortKey];
@@ -600,8 +487,6 @@
 					}
 				};
 				
-				const activeIngredient = document.getElementsByClassName("icon-active");
-				
 				const filteredData = sortedData.filter(item => {
 					if (activeCats.indexOf(item.category) == -1) {
 						return false;
@@ -617,8 +502,8 @@
 						products = "";
 					}
 					const searchString = `${item.building} ${products} ${cost}`.toLowerCase(); // Customize search
-					if (activeIngredient.length > 0) {
-						return searchString.includes('name":"'+activeIngredient[0].id.toLowerCase());
+					if (activeIngredient) {
+						return searchString.includes('name":"'+activeIngredient.toLowerCase());
 					}
 					
 					return searchString.includes(searchTerm.toLowerCase());
@@ -630,7 +515,7 @@
 							{"Buildings"}
 						</div>
 						<div className="icon-grid-wrapper">
-							{(activeIngredient.length == 0) ? 
+							{!activeIngredient ? 
 							<div><input type="text" placeholder="Search" id="SearchInput" value={searchTerm} onChange={handleSearch} /></div>
 							:
 								<div>
@@ -640,7 +525,7 @@
 								</div>
 							}
 							<div>
-							<button onClick={() => handleFilter("all")} id="AllButton" className={(activeCats.length == Object.keys(per_cat).length) ? "cat-active" : "cat-inactive"}>all</button>
+							<button onClick={() => handleFilter("all")} className={(activeCats.length == Object.keys(per_cat).length) ? "cat-active" : "cat-inactive"}>all</button>
 							{Object.keys(per_cat).map((catItem, catIndex) => ( 
 								<button key={catItem} onClick={() => handleFilter(catItem)} className={(activeCats.indexOf(catItem) == -1) ? "cat-inactive" : "cat-active"}>{catItem}</button>
 							))}
@@ -678,12 +563,12 @@
 											</td>
 											<td>
 												{item.products.map((productItem, productIndex) => (
-												  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
+												  <div key={productIndex}><img onClick={() => onSelect(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
 												))}
 											</td>
 											<td>
 												{item.cost.map((costItem, costIndex) => (
-												  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => handleIconClick(costItem.name)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
+												  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => onSelect(costItem.id)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
 												))}
 											</td>
 										</tr>
@@ -697,11 +582,8 @@
 			};
 
 			// Drag and drop
-			const DraggableContainer = () => {
-				const [items, setItems] = useState([
-					{ id: "ingredients", content: <IngredientGrid rows={9} columns={8} /> },
-					{ id: "needs", content: <NeedsGrid rows={4} columns={7} /> },
-				]);
+			const DraggableContainer = ({ panels }) => {
+				const [items, setItems] = useState(["ingredients", "needs"]);
 
 				const [direction, setDirection] = useState("horizontal");
 
@@ -740,7 +622,7 @@
 									}}
 								>
 									{items.map((item, index) => (
-										<Draggable key={item.id} draggableId={item.id} index={index}>
+										<Draggable key={item} draggableId={item} index={index}>
 											{(provided) => (
 												<div
 													ref={provided.innerRef}
@@ -752,7 +634,7 @@
 														cursor: "grab", 
 													}}
 												>
-													{item.content}
+													{panels[item]}
 												</div>
 											)}
 										</Draggable>
@@ -765,49 +647,10 @@
 				);
 			};
 			
-			const ImageUploader = () => {
-				const [image, setImage] = useState(localStorage.getItem('uploadedImage') || null); // Load from localStorage
-
-				const handleImageUpload = (event) => {
-					const file = event.target.files[0];
-
-					if (file) {
-						const reader = new FileReader();
-
-						reader.onloadend = () => {
-							const base64String = reader.result;
-							setImage(base64String);
-							localStorage.setItem('uploadedImage', base64String); // Store in localStorage
-						};
-
-						reader.readAsDataURL(file);
-					}
-				};
-
-				const handleClearImage = () => {
-					setImage(null);
-					localStorage.removeItem('uploadedImage');
-				}
-
-				return (
-					<div>
-						<input type="file" accept="image/*" onChange={handleImageUpload} />
-						{image && (
-							<div>
-								<img src={image} alt="Uploaded Image" style={{ maxWidth: '200px', maxHeight: '200px' }} /> {/* Display image */}
-								<button onClick={handleClearImage}>Clear Image</button>
-							</div>
-						)}
-					</div>
-				);
-			};
-			
             // Overlapping Needs
-            const OverlappingNeeds = () => {
+            const OverlappingNeeds = ({ onSelect }) => {
                 const handleIconClick = (iconName) => {
-					if (iconName == "None") return;
-					if (iconName in NEEDTRANS) iconName = NEEDTRANS[iconName];
-					document.getElementById(iconName).click();
+					if (iconName != "None") onSelect(iconName);
                 };
 
                 // Generate grid layout from the SPECIES keys
@@ -920,7 +763,6 @@
 
 			ReactDOM.render(<VersionStatus />, document.querySelector("#data-version"));
 
-			ReactDOM.render(<DraggableContainer />, document.querySelector("#block_1"));
 			
 			// Raw resources: from wiki "Raw Food" + "Raw Crafting Materials" + Wood + Water + Sea Marrow.
 			// https://wiki.hoodedhorse.com/Against_the_Storm/Resources
@@ -1161,7 +1003,7 @@
 				);
 			};
 
-			const SuggestorContent = () => {
+			const SuggestorContent = ({ onSelect: handleIconClick }) => {
 				const savedSuggestorState = loadSavedState();
 				const speciesNames = Object.keys(SPECIES);
 				const recipeBuildingGoods = [...TRANSITIONAL_FOR_NEEDED, ...NEEDED_GOODS, ...OTHER_GOODS];
@@ -1212,10 +1054,6 @@
 						if (prev.length >= MAX_SPECIES) return prev;
 						return [...prev, species];
 					});
-				};
-
-				const handleIconClick = (resource) => {
-					if (document.getElementById(resource)) document.getElementById(resource).click();
 				};
 
 				const isSpeciesLit = (species) => !activeSpecies || activeSpecies.includes(species);
@@ -1475,27 +1313,10 @@
 			};
 
 			// Best buildings for the species selected in the Species Needs grid above
-			const BestBuildings = () => {
-				const [species, setSpecies] = useState(window.currentSpeciesSelection || []);
+			const BestBuildings = ({ activeSpecies: species, onSelect }) => {
 				const [includeFlawless, setIncludeFlawless] = useState(loadSavedState().includeFlawless === true);
 
-				useEffect(() => {
-					const handler = (e) => setSpecies(e.detail || []);
-					window.addEventListener('speciesSelection', handler);
-					return () => window.removeEventListener('speciesSelection', handler);
-				}, []);
-
 				useEffect(() => saveState({ includeFlawless }), [includeFlawless]);
-
-				// Toggle through the Species Needs grid so both stay in sync
-				const toggleSpecies = (name) => {
-					const gridIcon = document.getElementById(name);
-					if (gridIcon) gridIcon.click();
-				};
-
-				const handleIconClick = (iconName) => {
-					document.getElementById(iconName).click();
-				};
 
 				const ranked = FORMATTED_BUILDINGS
 					.filter(item => (includeFlawless || !item.building.startsWith('Flawless '))
@@ -1516,7 +1337,7 @@
 								{Object.keys(SPECIES).map(s => (
 									<img key={s} src={SPECIES_ICONS[s]} alt={s} title={s}
 										className={`affinity-portrait${species.includes(s) ? ' affinity-active' : ''}`}
-										onClick={() => toggleSpecies(s)} />
+										onClick={() => onSelect(s)} />
 								))}
 								<button type="button"
 									aria-pressed={includeFlawless}
@@ -1567,7 +1388,7 @@
 												</td>
 												<td>
 													{item.products.map((productItem, productIndex) => (
-													  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}
+													  <div key={productIndex}><img onClick={() => onSelect(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}
 														{productLikedBy(productItem.name, species).map(s => (
 															<img key={s} src={SPECIES_ICONS[s]} alt={s} title={`${s}s need this`} className="liked-badge"/>
 														))}
@@ -1576,7 +1397,7 @@
 												</td>
 												<td>
 													{item.cost.map((costItem, costIndex) => (
-													  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => handleIconClick(costItem.name)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
+													  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => onSelect(costItem.id)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
 													))}
 												</td>
 											</tr>
@@ -1590,17 +1411,18 @@
 			};
 
 			const TABS = [
-				{ id: 'buildings-table', label: 'Buildings', content: <DataTable /> },
-				{ id: 'overlapping-needs', label: 'Needs Info', content: <OverlappingNeeds /> },
-				{ id: 'suggestor', label: 'Suggestor', content: <SuggestorContent /> },
-				{ id: 'best-buildings', label: 'Best Buildings', content: <BestBuildings /> },
+				{ id: 'buildings-table', label: 'Buildings', Component: DataTable },
+				{ id: 'overlapping-needs', label: 'Needs Info', Component: OverlappingNeeds },
+				{ id: 'suggestor', label: 'Suggestor', Component: SuggestorContent },
+				{ id: 'best-buildings', label: 'Best Buildings', Component: BestBuildings },
 			];
 
-			const TabsComponent = () => {
+			const TabsComponent = (shared) => {
 				const savedActiveTab = loadSavedState().activeTab;
 				const [activeTab, setActiveTab] = useState(TABS.some(tab => tab.id === savedActiveTab) ? savedActiveTab : TABS[0].id);
 
 				useEffect(() => saveState({ activeTab }), [activeTab]);
+				const { Component } = TABS.find(tab => tab.id === activeTab);
 
 				return (
 					<div>
@@ -1619,14 +1441,85 @@
 							<button type="button" className="state-reset" onClick={resetSavedState}>Reset saved state</button>
 						</div>
 						<div className="tab-content">
-							{TABS.find(tab => tab.id === activeTab).content}
+							<Component {...shared} />
 						</div>
 					</div>
 				);
 			};
 
-			// Replace ReactDOM.render with this:
-			ReactDOM.render(<TabsComponent />, document.querySelector("#block_2"));
+			// --- Saved selections, validated because names can disappear in a data update ---
+			const ALL_CATEGORIES = Object.keys(PER_CAT);
+
+			const savedIngredient = () => {
+				const name = loadSavedState().activeIngredient;
+				return name in GOODS ? name : null;
+			};
+
+			const savedSpecies = () => {
+				const species = loadSavedState().species;
+				return Array.isArray(species) ? species.filter(name => name in SPECIES).slice(0, MAX_SPECIES) : [];
+			};
+
+			const savedCategories = () => {
+				const categories = loadSavedState().activeCategories;
+				if (!Array.isArray(categories)) return ALL_CATEGORIES;
+				const renamed = categories.map(category =>
+					['Resource Gathering', 'Extraction Building'].includes(category) ? 'Resource Acquisition' : category);
+				return [...new Set(renamed)].filter(category => ALL_CATEGORIES.includes(category));
+			};
+
+			// Owns every selection that more than one component reads or changes
+			const App = () => {
+				const [activeIngredient, setActiveIngredient] = useState(savedIngredient);
+				const [reverseIngredients, setReverseIngredients] = useState(() => loadSavedState().reverseIngredients === true);
+				const [activeSpecies, setActiveSpecies] = useState(savedSpecies);
+				const [activeCats, setActiveCats] = useState(savedCategories);
+
+				useEffect(() => saveState({ activeIngredient }), [activeIngredient]);
+				useEffect(() => saveState({ reverseIngredients }), [reverseIngredients]);
+				useEffect(() => saveState({ species: activeSpecies }), [activeSpecies]);
+				useEffect(() => saveState({ activeCategories: activeCats }), [activeCats]);
+
+				const toggleIngredient = (name) => {
+					setActiveIngredient(current => current === name ? null : name);
+					setActiveCats(ALL_CATEGORIES);  // so no matching building stays hidden
+				};
+
+				const toggleSpecies = (name) => {
+					setActiveSpecies(current => {
+						if (current.includes(name)) return current.filter(species => species !== name);
+						return current.length >= MAX_SPECIES ? current : [...current, name];
+					});
+				};
+
+				// A click on any icon: a species, a need or a good
+				const select = (name) => {
+					if (name in SPECIES) return toggleSpecies(name);
+					const good = NEEDTRANS[name] || name;
+					if (good in GOODS) toggleIngredient(good);
+				};
+
+				const panels = {
+					ingredients: <IngredientGrid rows={9} columns={8} activeElement={activeIngredient}
+						reverseIngredients={reverseIngredients} onSelect={select} onReverseChange={setReverseIngredients} />,
+					needs: <NeedsGrid rows={4} columns={7} activeSpecies={activeSpecies} onSelect={select} />,
+				};
+
+				return (
+					<React.Fragment>
+						<div className="container-block" id="block_1">
+							<DraggableContainer panels={panels} />
+						</div>
+						<hr/>
+						<div className="container-block" id="block_2">
+							<TabsComponent activeIngredient={activeIngredient} activeSpecies={activeSpecies}
+								activeCats={activeCats} setActiveCats={setActiveCats} onSelect={select} />
+						</div>
+					</React.Fragment>
+				);
+			};
+
+			ReactDOM.render(<App />, document.querySelector("#app"));
         </script>
     </div>
 </body>
