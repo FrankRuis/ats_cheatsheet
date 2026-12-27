@@ -5,20 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Against the Storm Cheatsheet</title>
     <link rel="icon" href="img/ats.ico"/>
-	<link rel="stylesheet" href="css/style.css?v=july-2026">
+	<link rel="stylesheet" href="css/style.css?v=1.11.5">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
     <script crossorigin src="https://unpkg.com/react@17/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
     <script crossorigin src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/react-beautiful-dnd@13.1.1/dist/react-beautiful-dnd.min.js"></script>
-    <script type="text/javascript" src="js/goods.json?v=1.8-bats"></script>
-	<script type="text/javascript" src="js/buildings.json?v=1.8-bats"></script>
+    <script type="text/javascript" src="js/goods.json?v=1.11.5"></script>
+	<script type="text/javascript" src="js/buildings.json?v=1.11.5"></script>
 </head>
 <body>
     <div class="content">
         <h1 id="firstHeading" class="firstHeading mw-first-heading"><span class="mw-page-title-main">Against the Storm Cheatsheet</span> <a href="https://github.com/FrankRuis/ats_cheatsheet" target="_blank"><i class="fa-brands fa-github"></i></a></h1>
-		<div class="data-version">Game data: 1.10 · Updated July 2026</div>
+		<div class="data-version" id="data-version">Game data: 1.11.5 · Updated December 2026</div>
 
         <div class="container-block" id="block_1">
 
@@ -36,6 +36,8 @@
             const { useState, useEffect } = React;
 			const { DragDropContext, Droppable, Draggable } = ReactBeautifulDnd;
 			const SAVED_STATE_KEY = 'ats-cheatsheet:v1';
+			// 3 species per settlement normally; 4 with the Sacred Grove modifier and in Training Expeditions
+			const MAX_SPECIES = 4;
 
 			const loadSavedState = () => {
 				try {
@@ -65,6 +67,9 @@
             // Parse the json string from the goods.json file that we loaded in the html head section
             const GOODS = JSON.parse(goods_data);
 			const BUILDINGS = JSON.parse(buildings_data);
+			// "Hearth Parts" is still the game's ID, but the good is now called Wildfire Essence.
+			// Keep the ID for lookups and element ids; use this only for text the user reads.
+			const goodLabel = (name) => name === 'Hearth Parts' ? GOODS[name].displayName : name;
             const NEEDS = ['Porridge', 'Biscuits', 'Pie', 'Pickled Goods', 'Jerky', 'Skewers', 'Coats', 'Leisure', 'Religion', 'Education', 'Luxury', 'Brawling', 'Treatment', 'Boots', 'Paste']
 			const NEEDTRANS = {'Treatment': 'Tea', 'Leisure': 'Ale', 'Luxury': 'Wine', 'Brawling': 'Training Gear', 'Religion': 'Incense', 'Education': 'Scrolls'}
             const SPECIES = {
@@ -316,7 +321,7 @@
                                     style={{ borderTop: (isIconHighlighted(iconName) && activeElement && activeElement != iconName) ? '5px solid ' + getColor(iconName) : '5px solid rgba(0, 0, 0, 0)' }}
                                     id={iconName}
                                     >
-                                    <img src={GOODS[iconName]['icon_path']} alt={iconName} title={iconName} />
+                                    <img src={GOODS[iconName]['icon_path']} alt={goodLabel(iconName)} title={goodLabel(iconName)} />
                                     </div>
                                 ))
                             ))}
@@ -333,7 +338,7 @@
             const NeedsGrid = ({ rows, columns }) => {
 				const savedSpecies = loadSavedState().species;
 				const initialActiveSpecies = Array.isArray(savedSpecies)
-					? savedSpecies.filter(name => name in SPECIES).slice(0, 3)
+					? savedSpecies.filter(name => name in SPECIES).slice(0, MAX_SPECIES)
 					: [];
 				const [highlightedSet, setHighlightedSet] = useState(initialActiveSpecies.length > 0
 					? initialActiveSpecies.map(name => [...SPECIES[name], name])
@@ -343,7 +348,7 @@
 
                 const getColors = (iconName) => {
                     if (!highlightedSet || !activeSpecies) return [];
-                    var colors = ['purple', 'orange', 'green'];
+                    var colors = ['purple', 'orange', 'green', 'deepskyblue'];
                     var active_colors = [];
                     for (let i = 0; i < highlightedSet.length; i++) {
                         if (highlightedSet[i].includes(iconName)) active_colors.push(colors[i]);
@@ -366,6 +371,7 @@
 
 				const getSharedNeedClass = (iconName) => {
 					const sharedCount = getColors(iconName).length;
+					if (sharedCount === 4) return ' need-shared-four';
 					if (sharedCount === 3) return ' need-shared-three';
 					if (sharedCount === 2) return ' need-shared-two';
 					return '';
@@ -389,7 +395,7 @@
                                 setActiveSpecies(newActiveSpecies);
                             }
                         } else {
-                            if (activeSpecies.length >= 3) return;  // max 3 species per game
+                            if (activeSpecies.length >= MAX_SPECIES) return;
                             newActiveSpecies.push(iconName);
                             setActiveSpecies(newActiveSpecies);
                         }
@@ -497,7 +503,9 @@
 				const savedTableState = loadSavedState();
 				const categoryNames = Object.keys(per_cat);
 				const initialActiveCats = Array.isArray(savedTableState.activeCategories)
-					? savedTableState.activeCategories.filter(category => categoryNames.includes(category))
+					? [...new Set(savedTableState.activeCategories.map(category =>
+						['Resource Gathering', 'Extraction Building'].includes(category) ? 'Resource Acquisition' : category))]
+						.filter(category => categoryNames.includes(category))
 					: categoryNames;
 				const initialActiveFilts = Array.isArray(savedTableState.buildingFilters)
 					? savedTableState.buildingFilters.filter(filter => ['Products', 'Costs'].includes(filter))
@@ -600,7 +608,8 @@
 					}
 
 					var cost = JSON.stringify(item.cost);
-					var products = JSON.stringify(item.products);
+					// the label is included so that a search matches either name
+					var products = JSON.stringify(item.products.map(p => ({ ...p, label: goodLabel(p.name) })));
 					if (activeFilts.indexOf("Costs") == -1) {
 						cost = "";
 					}
@@ -669,7 +678,7 @@
 											</td>
 											<td>
 												{item.products.map((productItem, productIndex) => (
-												  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={productItem.name} src={productItem.icon_path} width="30" height="30"/> {productItem.name} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
+												  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
 												))}
 											</td>
 											<td>
@@ -855,6 +864,62 @@
 				);
             };
 			
+			// Game version this data was checked against. Update both after a data update.
+			const DATA_VERSION = '1.11.5';
+			const DATA_UPDATED = 'December 2026';
+
+			// Steam's news API sends no CORS headers, so ask for JSONP, which also works from file://
+			const STEAM_NEWS_URL = 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/'
+				+ '?appid=1336490&count=50&maxlength=1&feeds=steam_community_announcements';
+
+			const compareVersions = (a, b) => {
+				const left = a.split('.').map(Number);
+				const right = b.split('.').map(Number);
+				for (let i = 0; i < Math.max(left.length, right.length); i++) {
+					const difference = (left[i] || 0) - (right[i] || 0);
+					if (difference) return difference;
+				}
+				return 0;
+			};
+
+			// Released versions only: "Patch 1.11.5 (...)", "Hotfix 1.11.2 (...)", "... Update (1.11) available"
+			const releasedVersion = (title) => {
+				const match = title.match(/^(?:Patch|Hotfix) (\d+(?:\.\d+)+)/) || title.match(/Update \((\d+(?:\.\d+)+)\) available/);
+				return match ? match[1] : null;
+			};
+
+			const VersionStatus = () => {
+				const [latest, setLatest] = useState(null);
+
+				useEffect(() => {
+					const script = document.createElement('script');
+					window.onSteamNews = (response) => {
+						const versions = response.appnews.newsitems.map(item => releasedVersion(item.title)).filter(Boolean);
+						if (versions.length) setLatest(versions.sort(compareVersions).pop());
+					};
+					// If Steam is unreachable we simply show no verdict
+					script.src = STEAM_NEWS_URL + '&jsonp=onSteamNews';
+					document.body.appendChild(script);
+					return () => script.remove();
+				}, []);
+
+				const outdated = latest !== null && compareVersions(latest, DATA_VERSION) > 0;
+
+				return (
+					<div>
+						Game data: {DATA_VERSION} · Updated {DATA_UPDATED}
+						{latest !== null && !outdated && <span className="version-current"> · ✓ latest game version</span>}
+						{outdated &&
+							<div className="version-warning" role="alert">
+								⚠ The game is now at version {latest}. Some information here may be out of date.
+							</div>
+						}
+					</div>
+				);
+			};
+
+			ReactDOM.render(<VersionStatus />, document.querySelector("#data-version"));
+
 			ReactDOM.render(<DraggableContainer />, document.querySelector("#block_1"));
 			
 			// Raw resources: from wiki "Raw Food" + "Raw Crafting Materials" + Wood + Water + Sea Marrow.
@@ -1101,7 +1166,7 @@
 				const speciesNames = Object.keys(SPECIES);
 				const recipeBuildingGoods = [...TRANSITIONAL_FOR_NEEDED, ...NEEDED_GOODS, ...OTHER_GOODS];
 				const savedSuggestorSpecies = Array.isArray(savedSuggestorState.suggestorSpecies)
-					? savedSuggestorState.suggestorSpecies.filter(species => speciesNames.includes(species)).slice(0, 3)
+					? savedSuggestorState.suggestorSpecies.filter(species => speciesNames.includes(species)).slice(0, MAX_SPECIES)
 					: [];
 				const [currentRawResources, setCurrentRawResources] = useState(Array.isArray(savedSuggestorState.suggestorRawResources)
 					? savedSuggestorState.suggestorRawResources.filter(resource => RAW_RESOURCES.includes(resource))
@@ -1144,7 +1209,7 @@
 							const next = prev.filter(s => s !== species);
 							return next.length ? next : null;
 						}
-						if (prev.length >= 3) return prev;
+						if (prev.length >= MAX_SPECIES) return prev;
 						return [...prev, species];
 					});
 				};
@@ -1462,7 +1527,7 @@
 								</button>
 							</div>
 							{species.length === 0 ?
-								<div className="affinity-hint">Select up to 3 species (here or in the Species Needs grid) to rank buildings by how well their products and worker bonuses match those species.</div>
+								<div className="affinity-hint">Select up to {MAX_SPECIES} species (here or in the Species Needs grid) to rank buildings by how well their products and worker bonuses match those species.</div>
 							:
 								<table className="data-table">
 									<thead>
@@ -1502,7 +1567,7 @@
 												</td>
 												<td>
 													{item.products.map((productItem, productIndex) => (
-													  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={productItem.name} src={productItem.icon_path} width="30" height="30"/> {productItem.name} {productItem.grade ? "(" + productItem.grade + ")" : ""}
+													  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}
 														{productLikedBy(productItem.name, species).map(s => (
 															<img key={s} src={SPECIES_ICONS[s]} alt={s} title={`${s}s need this`} className="liked-badge"/>
 														))}

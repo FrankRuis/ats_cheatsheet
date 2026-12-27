@@ -576,7 +576,8 @@ td:has(> div.ats-building-icon) {
 }
 
 .need-shared-two img,
-.need-shared-three img {
+.need-shared-three img,
+.need-shared-four img {
 	transition: box-shadow 0.2s ease;
 }
 
@@ -588,6 +589,12 @@ td:has(> div.ats-building-icon) {
 	box-shadow:
 		0 0 14px 5px rgba(226, 205, 157, 0.95),
 		0 0 26px 9px rgba(225, 170, 70, 0.50);
+}
+
+.need-shared-four img {
+	box-shadow:
+		0 0 16px 6px rgba(255, 236, 190, 1),
+		0 0 32px 12px rgba(235, 140, 50, 0.65);
 }
 
 /* Other */
@@ -903,4 +910,17 @@ button.state-reset {
 button.state-reset:hover {
 	color: var(--ats-bright-gold);
 	border-color: var(--ats-gold);
+}
+
+.version-current {
+	color: #7bc96f;
+}
+
+.version-warning {
+	display: table;
+	margin: 6px auto 0;
+	padding: 4px 12px;
+	border: 1px solid gold;
+	border-radius: 4px;
+	color: gold;
 }

@@ -1,0 +1,7 @@
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

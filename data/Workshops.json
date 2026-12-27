@@ -1,6 +1,6 @@
 [
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -181,10 +181,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -341,10 +347,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Rainwater"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -457,10 +469,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -593,10 +610,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -771,10 +792,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Rainwater",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -909,10 +936,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1043,10 +1074,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1179,10 +1215,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Masonry"
+        ],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1329,10 +1369,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1465,10 +1511,12 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1573,10 +1621,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Woodworking"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1719,10 +1773,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1776,7 +1834,7 @@
         "id": "Clay Pit Workshop",
         "displayName": "Clay Pit",
         "description": "Uses Clearance Water to produce goods regardless of the season. Must be placed on fertile soil. Can produce:  \u003Csprite name=[mat raw] clay\u003E Clay (\u003Csprite name=grade2\u003E), \u003Csprite name=[mat raw] reeds\u003E Reed (\u003Csprite name=grade2\u003E), \u003Csprite name=[mat raw] resin\u003E Resin (\u003Csprite name=grade2\u003E)",
-        "category": "Resource Gathering",
+        "category": "Resource Acquisition",
         "sizeX": 2,
         "sizeY": 2,
         "requiredGoods": [
@@ -1793,10 +1851,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Masonry"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -1911,10 +1975,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2013,10 +2081,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2173,10 +2245,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 4
+        "workplaces": 4,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2291,7 +2368,12 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Metallurgy",
+            "Woodworking"
+        ],
+        "comfortTags": []
     },
     {
         "storage": 5,
@@ -2393,10 +2475,12 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2557,10 +2641,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing",
+            "Rainwater"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2705,10 +2794,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 5,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2899,10 +2994,12 @@
         "cityScore": 5,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -2981,10 +3078,17 @@
         "cityScore": 10,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3119,10 +3223,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3265,10 +3373,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3383,10 +3495,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Metallurgy",
+            "Woodworking"
+        ],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3531,10 +3648,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3649,10 +3772,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3771,10 +3900,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -3907,10 +4043,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4059,10 +4202,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4183,10 +4333,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4241,10 +4397,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4389,10 +4551,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4493,10 +4662,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Masonry"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4611,10 +4787,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4723,10 +4905,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Woodworking"
+        ],
+        "comfortTags": []
     },
     {
-        "storage": 5,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4837,10 +5023,12 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -4945,10 +5133,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5091,10 +5284,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5211,10 +5410,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5327,10 +5531,12 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5449,10 +5655,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5464,14 +5677,6 @@
                         {
                             "name": "[Metal] Crystalized Dew",
                             "amount": 3
-                        },
-                        {
-                            "name": "[Mat Raw] Stone",
-                            "amount": 12
-                        },
-                        {
-                            "name": "[Mat Raw] Clay",
-                            "amount": 12
                         }
                     ],
                     [
@@ -5485,7 +5690,7 @@
                         },
                         {
                             "name": "[Crafting] Oil",
-                            "amount": 2
+                            "amount": 1
                         },
                         {
                             "name": "[Mat Raw] Wood",
@@ -5498,33 +5703,53 @@
                     "amount": 1
                 },
                 "grade": "Grade3",
-                "productionTime": 150
+                "productionTime": 90
             },
             {
                 "ingredients": [
                     [
                         {
                             "name": "[Crafting] Coal",
-                            "amount": 10
-                        }
-                    ],
-                    [
-                        {
-                            "name": "[Metal] Copper Bar",
-                            "amount": 2
+                            "amount": 5
                         },
                         {
-                            "name": "[Metal] Crystalized Dew",
-                            "amount": 2
+                            "name": "[Crafting] Sea Marrow",
+                            "amount": 5
+                        },
+                        {
+                            "name": "[Crafting] Oil",
+                            "amount": 5
+                        },
+                        {
+                            "name": "[Mat Raw] Wood",
+                            "amount": 15
                         }
                     ],
                     [
                         {
-                            "name": "[Water] Storm Water",
+                            "name": "[Vessel] Pottery",
+                            "amount": 1
+                        },
+                        {
+                            "name": "[Vessel] Waterskin",
+                            "amount": 1
+                        },
+                        {
+                            "name": "[Vessel] Barrels",
+                            "amount": 1
+                        }
+                    ],
+                    [
+                        {
+                            "name": "[Water] Drizzle Water",
                             "amount": 10
                         },
                         {
                             "name": "[Water] Clearance Water",
+                            "amount": 10
+                        },
+                        {
+                            "name": "[Water] Storm Water",
                             "amount": 10
                         }
                     ]
@@ -5561,10 +5786,18 @@
         "cityScore": 10,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering",
+            "Rainwater"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5671,10 +5904,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": []
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5801,10 +6038,15 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Brewing",
+            "Cooperation"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -5937,10 +6179,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6049,10 +6298,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Engineering",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6205,10 +6461,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Meat production"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6317,10 +6580,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Masonry",
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6421,10 +6691,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6595,10 +6869,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Rainwater"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6725,10 +7005,16 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Brewing"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6853,10 +7139,17 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Metallurgy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -6949,10 +7242,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Engineering"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -7053,10 +7350,14 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Tailoring"
+        ]
     },
     {
-        "storage": 10,
+        "storage": 8,
         "recipes": [
             {
                 "ingredients": [
@@ -7163,10 +7464,12 @@
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": []
     },
     {
-        "storage": 0,
+        "storage": 20,
         "recipes": [
             {
                 "ingredients": [
@@ -7191,7 +7494,7 @@
                 ],
                 "product": {
                     "name": "Blight Fuel",
-                    "amount": 2
+                    "amount": 1
                 },
                 "grade": "Grade3",
                 "productionTime": 40
@@ -7200,7 +7503,7 @@
         "id": "Blight Post",
         "displayName": "Blight Post",
         "description": "A specialized building dedicated to fighting Blightrot. Blight Fighters will prepare \u003Csprite name=blight fuel\u003E Purging Fire during drizzle and clearance seasons, and use it to burn Blightrot Cysts during the storm.",
-        "category": "Special Building",
+        "category": "City Buildings",
         "sizeX": 3,
         "sizeY": 3,
         "requiredGoods": [
@@ -7217,10 +7520,17 @@
                 "amount": 2
             }
         ],
-        "constructionTime": 15,
+        "constructionTime": 40,
         "cityScore": 5,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Alchemy"
+        ],
+        "comfortTags": [
+            "Cooperation",
+            "Warmth"
+        ]
     }
 ]

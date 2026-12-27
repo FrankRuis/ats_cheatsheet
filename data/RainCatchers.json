@@ -9,27 +9,30 @@
                     "name": "[Water] Drizzle Water",
                     "amount": 4
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade2"
             },
             {
                 "product": {
                     "name": "[Water] Clearance Water",
                     "amount": 4
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade2"
             },
             {
                 "product": {
                     "name": "[Water] Storm Water",
                     "amount": 4
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade2"
             }
         ],
         "id": "Advanced Rain Catcher",
         "displayName": "Advanced Rain Collector",
         "description": "Can collect rainwater used for crafting and powering Rain Engines in production buildings. The type of collected rainwater depends on the season. Has a tank capacity of 100.",
-        "category": "Resource Gathering",
+        "category": "Resource Acquisition",
         "sizeX": 3,
         "sizeY": 2,
         "requiredGoods": [
@@ -50,7 +53,12 @@
         "cityScore": 0,
         "movable": false,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation",
+            "Rainwater"
+        ]
     },
     {
         "baseTankCapacity": 50,
@@ -62,27 +70,30 @@
                     "name": "[Water] Drizzle Water",
                     "amount": 2
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade1"
             },
             {
                 "product": {
                     "name": "[Water] Clearance Water",
                     "amount": 2
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade1"
             },
             {
                 "product": {
                     "name": "[Water] Storm Water",
                     "amount": 2
                 },
-                "productionTime": 20
+                "productionTime": 20,
+                "grade": "Grade1"
             }
         ],
         "id": "Rain Catcher",
         "displayName": "Rain Collector",
         "description": "Can collect rainwater used for crafting and powering Rain Engines in production buildings. The type of collected rainwater depends on the season. Has a tank capacity of 50.",
-        "category": "Resource Gathering",
+        "category": "Resource Acquisition",
         "sizeX": 2,
         "sizeY": 2,
         "requiredGoods": [
@@ -99,6 +110,10 @@
         "cityScore": 0,
         "movable": false,
         "initiallyEssential": true,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Rainwater"
+        ]
     }
 ]
