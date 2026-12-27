@@ -32,7 +32,7 @@ Make data changes in `data/` and regenerate; do not edit the files in `js/` by h
 
 Source data comes from the [official wiki](https://hoodedhorse.com/wiki/Against_the_Storm): CSV templates and JSON from the `Module` namespace. Some CSVs are outdated compared with the JSON, and the wiki lags behind the game. The installed game is the authoritative source: its definitions are Unity ScriptableObjects in `Against the Storm_Data/sharedassets0.assets`, readable with `UnityPy` plus `TypeTreeGeneratorAPI` (loading the DLLs from `Managed/`). It uses internal names, e.g. `Cloth` for Tailoring and `Bloodthirst` for Brawling.
 
-The site covers normal play only, so World Event buildings (Feast Hall, Field Engineering Station, Flame Altar) are deliberately left out.
+The site covers normal play, so World Event buildings (Field Engineering Station, Flame Altar) are deliberately left out. Feast Hall is the exception: it is unlocked through a World Event but stays usable in later settlements, so it is listed.
 
 ## Architecture of `index.html`
 

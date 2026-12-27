@@ -666,5 +666,86 @@
             "Cooperation",
             "Warmth"
         ]
+    },
+    {
+        "recipes": [
+            {
+                "id": "Treatment",
+                "gradeId": "Grade1",
+                "servedNeed": "Treatment",
+                "goods": [
+                    {
+                        "name": "[Needs] Tea",
+                        "amount": 1
+                    }
+                ]
+            },
+            {
+                "id": "Bloodthirst",
+                "gradeId": "Grade1",
+                "servedNeed": "Brawling",
+                "goods": [
+                    {
+                        "name": "[Needs] Training Gear",
+                        "amount": 1
+                    }
+                ]
+            }
+        ],
+        "id": "Feast Hall",
+        "displayName": "Feast Hall",
+        "description": "A place where villagers can fulfill their need for: Treatment, Brawling. Passive effects: Festive Mood.",
+        "category": "City Buildings",
+        "sizeX": 4,
+        "sizeY": 3,
+        "requiredGoods": [
+            {
+                "name": "[Mat Processed] Planks",
+                "amount": 10
+            },
+            {
+                "name": "[Mat Processed] Bricks",
+                "amount": 8
+            },
+            {
+                "name": "[Mat Processed] Fabric",
+                "amount": 8
+            }
+        ],
+        "constructionTime": 61,
+        "cityScore": 8,
+        "movable": false,
+        "initiallyEssential": false,
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation"
+        ]
+    },
+    {
+        "recipes": [],
+        "id": "Manorial Court",
+        "displayName": "Manorial Court",
+        "description": "Bats' starting building. Produces nothing.",
+        "category": "City Buildings",
+        "sizeX": 2,
+        "sizeY": 2,
+        "requiredGoods": [
+            {
+                "name": "[Mat Processed] Planks",
+                "amount": 4
+            },
+            {
+                "name": "[Mat Processed] Parts",
+                "amount": 1
+            }
+        ],
+        "constructionTime": 50,
+        "cityScore": 0,
+        "movable": true,
+        "initiallyEssential": false,
+        "workplaces": 0,
+        "proficiencyTags": [],
+        "comfortTags": []
     }
 ]
