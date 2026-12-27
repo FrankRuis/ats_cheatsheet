@@ -43,7 +43,7 @@ One React tree mounted in `#app`. `App` owns the selections that several compone
 
 Every icon click goes through `App`'s `select(name)`, which takes a species, need or good name. Components get state and `onSelect` as props; do not reach into another component through the DOM.
 
-`SuggestorContent` keeps its own species selection, independent of `NeedsGrid`.
+`SuggestorContent` keeps its own species selection, independent of `NeedsGrid`, plus the map resources, goods in production and goods the player wants, all for the current settlement. `missingCount` decides what is available. Rows are ranked in tiers (wanted, makeable needs, needs lacking a resource), and each prerequisite is placed above the first good that uses it.
 
 `FORMATTED_BUILDINGS` is built once at load and shared by the building tables. Building it also adds `icon_path` and `grade` to the recipe products in `BUILDINGS`.
 
