@@ -43,7 +43,7 @@ One React tree mounted in `#app`. `App` owns the selections that several compone
 
 Every icon click goes through `App`'s `select(name)`, which takes a species, need or good name. Components get state and `onSelect` as props; do not reach into another component through the DOM.
 
-`SuggestorContent` keeps its own species selection, independent of `NeedsGrid`, plus the map resources, goods in production and goods the player wants, all for the current settlement. `missingCount` decides what is available. With fertile soil, products of unlocked farms (`FARMS`, derived from recipes with a `plantingTime`) count as map resources; farms marked as always unlocked survive "New settlement". Hallowed farms are haunted-ruin rewards: they can be ticked, but are never suggested or marked as always unlocked. A product that only a new farm can grow (`growable`) counts as obtainable, and that farm is listed like a prerequisite above the first good needing it. Rows are ranked in tiers (wanted, makeable needs, needs lacking a resource), and each prerequisite is placed above the first good that uses it.
+`SuggestorContent` keeps its own species selection, independent of `NeedsGrid`, plus the map resources, goods in production and goods the player wants, all for the current settlement. `missingCount` decides what is available. Rows are ranked in tiers (wanted, makeable needs, needs lacking a resource), and each prerequisite is placed above the first good that uses it.
 
 `FORMATTED_BUILDINGS` is built once at load and shared by the building tables. Building it also adds `icon_path` and `grade` to the recipe products in `BUILDINGS`.
 

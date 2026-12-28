@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Against the Storm Cheatsheet</title>
     <link rel="icon" href="img/ats.ico"/>
-	<link rel="stylesheet" href="css/style.css?v=farms1">
+	<link rel="stylesheet" href="css/style.css?v=suggestor12">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script crossorigin src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
@@ -798,17 +798,9 @@
 				}));
 			const SERVICE_BUILDINGS = [...new Set(Object.values(NEED_TO_SERVICE_BUILDINGS).flat())].sort();
 
-			// Farms grow their products on fertile soil without running out
-			const FARMS = BUILDINGS.filter(b => b.recipes.some(r => r.plantingTime));
-			const FARM_NAMES = FARMS.map(f => f.displayName);
-			// Hallowed farms only come from cleansing a haunted ruin, so they can't be picked or unlocked for good
-			const isRuinReward = (name) => name.startsWith('Hallowed');
-			const farmProducts = (farm) => farm.recipes.map(r => r.product.name);
-			const buildCost = (farm) => farm.requiredGoods.reduce((total, g) => total + g.amount, 0);
-
 			// How many raw resources are still missing before `good` can be made; 0 = available now
 			const missingCount = (good, have, visited = new Set()) => {
-				if (have.raws.has(good) || have.producing.has(good) || have.growable.has(good)) return 0;
+				if (have.raws.has(good) || have.producing.has(good)) return 0;
 				const raw = isRawResource(good);
 				if (!GOODS[good] || visited.has(good)) return Infinity;
 				if (!hasRecipe(good)) return raw ? 1 : Infinity;
@@ -827,17 +819,14 @@
 			// One box per ingredient slot, direct ingredients only: green = you have it,
 			// yellow = you have to produce it first, red = missing
 			const IngredientSlots = ({ good, have, onSelect }) => GOODS[good].ingredient_sets.map((group, i) => {
-				const owned = group.find(ing => have.farmed.has(ing))
-					|| group.find(ing => have.raws.has(ing) || have.producing.has(ing));
-				const now = group.filter(ing => missingCount(ing, withoutNewFarms(have)) === 0);
-				const makeable = now.length ? now : group.filter(ing => missingCount(ing, have) === 0);
+				const owned = group.find(ing => have.raws.has(ing) || have.producing.has(ing));
+				const makeable = group.filter(ing => missingCount(ing, have) === 0);
 				const [state, shown] = owned ? ['ready', [owned]]
 					: makeable.length ? ['make', makeable]
 					: ['missing', group];
 				return (
 					<span key={i} className={`suggestor-slot suggestor-${state}`}>
 						{shown.map(ing => <GoodIcon key={ing} name={ing} onSelect={onSelect} />)}
-						{state === 'ready' && have.farmed.has(shown[0]) && <span className="suggestor-endless" title="farmed, never runs out">∞</span>}
 					</span>
 				);
 			});
@@ -883,47 +872,12 @@
 				);
 			};
 
-			const withoutNewFarms = (have) => ({ ...have, growable: new Set() });
-
-			// Ingredient slots of `good` that only a farm you don't have yet could fill
-			const farmSlots = (good, have) => have.producing.has(good) ? [] : GOODS[good].ingredient_sets
-				.filter(group => group.some(ing => have.growable.has(ing))
-					&& !group.some(ing => missingCount(ing, withoutNewFarms(have)) === 0));
-
-			const FarmRow = ({ farm, have, neededFor, onUnlock }) => (
-				<div className="suggestor-goal">
-					<img className="suggestor-good" src={farm.icon} alt="" />
-					<span className="suggestor-goal-name">
-						{farm.displayName}
-						<span className="suggestor-for">for {neededFor.map(good => (
-							<img key={good} className="suggestor-species" src={GOODS[good].icon_path}
-								alt={GOODS[good].displayName} title={GOODS[good].displayName} />
-						))}</span>
-					</span>
-					<span className="suggestor-slot suggestor-make">
-						{farmProducts(farm).filter(p => have.growable.has(p)).map(p => (
-							<img key={p} className="suggestor-species" src={GOODS[p].icon_path}
-								alt={GOODS[p].displayName} title={GOODS[p].displayName} />
-						))}
-					</span>
-					<label className="suggestor-making">
-						<input type="checkbox" checked={false} onChange={() => onUnlock(farm.displayName)}
-							aria-label={`Unlocked ${farm.displayName}`} />
-						unlocked
-					</label>
-				</div>
-			);
-
 			// Goods to produce before `good`: at most one per ingredient slot you cannot fill yet
 			const prerequisitesOf = (good, have, usage) => have.producing.has(good) ? [] : GOODS[good].ingredient_sets
 				.filter(group => !group.some(ing => have.raws.has(ing) || have.producing.has(ing)))
 				.map(group => {
 					const candidates = group.filter(ing => hasRecipe(ing) && (!isRawResource(ing) || missingCount(ing, have) === 0));
-					const real = withoutNewFarms(have);
-					const now = candidates.filter(ing => missingCount(ing, real) === 0);
-					// growing the ingredient on a new farm is simpler than a longer chain
-					if (!now.length && group.some(ing => have.growable.has(ing))) return undefined;
-					const makeable = now.length ? now : candidates.filter(ing => missingCount(ing, have) === 0);
+					const makeable = candidates.filter(ing => missingCount(ing, have) === 0);
 					// if nothing can be made yet, finding a raw resource is simpler than a longer chain
 					const options = makeable.length ? makeable : (group.some(isRawResource) ? [] : candidates);
 					return [...options].sort((a, b) =>
@@ -942,14 +896,6 @@
 				const [serviceBuildings, setServiceBuildings] = useState(() => savedList('suggestorServiceBuildings', b => SERVICE_BUILDINGS.includes(b)));
 				const [wanted, setWanted] = useState(() => savedList('suggestorGoals', g => WANTABLE_GOODS.includes(g)));
 
-				const [fertileSoil, setFertileSoil] = useState(() => saved.suggestorFertileSoil === true);
-				const [farms, setFarms] = useState(() => savedList('suggestorFarms', f => FARM_NAMES.includes(f)));
-				// Farms unlocked through game progression survive "New settlement"
-				const [permanentFarms, setPermanentFarms] = useState(() => savedList('suggestorPermanentFarms', f => FARM_NAMES.includes(f) && !isRuinReward(f)));
-
-				useEffect(() => saveState({ suggestorFertileSoil: fertileSoil }), [fertileSoil]);
-				useEffect(() => saveState({ suggestorFarms: farms }), [farms]);
-				useEffect(() => saveState({ suggestorPermanentFarms: permanentFarms }), [permanentFarms]);
 				useEffect(() => saveState({ suggestorRawResources: rawResources }), [rawResources]);
 				useEffect(() => saveState({ suggestorSpecies: species }), [species]);
 				useEffect(() => saveState({ suggestorRecipeBuildings: producing }), [producing]);
@@ -962,22 +908,10 @@
 				});
 
 				const newSettlement = () => {
-					[setRawResources, setSpecies, setProducing, setServiceBuildings, setWanted, setFarms].forEach(set => set([]));
-					setFertileSoil(false);
+					[setRawResources, setSpecies, setProducing, setServiceBuildings, setWanted].forEach(set => set([]));
 				};
 
-				const hasFarm = (name) => farms.includes(name) || permanentFarms.includes(name);
-				const farmed = new Set(fertileSoil ? FARMS.filter(f => hasFarm(f.displayName)).flatMap(farmProducts) : []);
-				const buildable = !fertileSoil ? [] : FARMS.filter(f => !hasFarm(f.displayName) && !isRuinReward(f.displayName));
-				const growable = new Set(buildable.flatMap(farmProducts).filter(p => !farmed.has(p) && !rawResources.includes(p)));
-				const have = { raws: new Set([...rawResources, ...farmed]), producing: new Set(producing), farmed, growable };
-				const toggleFarm = (name) => {
-					if (hasFarm(name)) {
-						[setFarms, setPermanentFarms].forEach(set => set(current => current.filter(f => f !== name)));
-					} else {
-						toggle(setFarms, name);
-					}
-				};
+				const have = { raws: new Set(rawResources), producing: new Set(producing) };
 				const isSpeciesSelected = (s) => species.length === 0 || species.includes(s);
 
 				const describe = (good) => {
@@ -1003,7 +937,7 @@
 						seen.add(pre);
 						chainLength(pre, seen);
 					});
-					return seen.size + (missingCount(good, withoutNewFarms(have)) > 0 ? 1 : 0);
+					return seen.size;
 				};
 				// Tiers: wanted, then needs you can make, then needs lacking a resource.
 				// Trade value only breaks ties.
@@ -1036,25 +970,6 @@
 					.filter(good => !rows.has(good) && !have.producing.has(good) && !wanted.includes(good) && demand(good) === 0)
 					.sort((a, b) => missingCount(a, have) - missingCount(b, have) || price(b) - price(a) || a.localeCompare(b))
 					.map(describe);
-
-				// Fill the slots with as few farms as possible: most slots first, then the cheaper one
-				let open = todo.flatMap(goal => farmSlots(goal.good, have).map(group => ({ good: goal.good, group })));
-				const farmsFor = new Map();
-				while (open.length) {
-					const fills = (farm) => open.filter(slot => farmProducts(farm).some(p => have.growable.has(p) && slot.group.includes(p)));
-					const farm = [...buildable].sort((a, b) =>
-						fills(b).length - fills(a).length || buildCost(a) - buildCost(b) || a.displayName.localeCompare(b.displayName))[0];
-					const filled = fills(farm);
-					farmsFor.set(farm, [...new Set(filled.map(slot => slot.good))]);
-					open = open.filter(slot => !filled.includes(slot));
-				}
-				// Each farm goes right above the first good that needs it
-				const placed = new Set();
-				const steps = todo.flatMap(goal => {
-					const needed = [...farmsFor.keys()].filter(farm => !placed.has(farm) && farmsFor.get(farm).includes(goal.good));
-					needed.forEach(farm => placed.add(farm));
-					return [...needed.map(farm => ({ farm })), goal];
-				});
 
 				const goalRows = (goals) => goals.map(goal => (
 					<GoalRow key={goal.good} goal={goal} have={have} onSelect={onSelect}
@@ -1106,35 +1021,14 @@
 									<div>
 										<div className="suggestor-section">In production</div>
 										{goodCheckboxes(INTERMEDIATE_GOODS, producing, setProducing)}
-										<div className="suggestor-section">Farms</div>
-										<label className="suggestor-raw-resource">
-											<input type="checkbox" checked={fertileSoil} onChange={() => setFertileSoil(on => !on)} />
-											<span>Fertile soil on map</span>
-										</label>
-										{FARMS.map(farm => (
-											<div key={farm.displayName} className="suggestor-farm">
-												{checkbox(farm.displayName, hasFarm(farm.displayName), () => toggleFarm(farm.displayName),
-													farm.icon, farm.displayName)}
-												{hasFarm(farm.displayName) && !isRuinReward(farm.displayName) && (
-													<label className="suggestor-always" title="Unlocked in every settlement">
-														<input type="checkbox" checked={permanentFarms.includes(farm.displayName)}
-															onChange={() => toggle(setPermanentFarms, farm.displayName)} />
-														always unlocked
-													</label>
-												)}
-											</div>
-										))}
 									</div>
 								</div>
 							</div>
 							<div className="ats-container icon-grid suggestor-main">
 								<div className="grid-header ats-infobox-header-title">What to do</div>
 								<div className="icon-grid-wrapper suggestor-goals">
-									<div className="suggestor-note">green = you have it · yellow = produce it first · red = missing · ∞ = farmed</div>
-									{steps.map(step => step.farm
-										? <FarmRow key={step.farm.displayName} farm={step.farm} have={have}
-											neededFor={farmsFor.get(step.farm)} onUnlock={toggleFarm} />
-										: goalRows([step]))}
+									<div className="suggestor-note">green = you have it · yellow = produce it first · red = missing</div>
+									{goalRows(todo)}
 									{covered.length > 0 && (
 										<details className="suggestor-group" open>
 											<summary>In production ({covered.length})</summary>

@@ -862,21 +862,6 @@ input:checked + .slider:before {
 	cursor: pointer;
 }
 
-.suggestor-endless {
-	font-size: 16pt;
-	line-height: 1;
-}
-
-.suggestor-always {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	margin-left: 24px;
-	font-size: 10pt;
-	opacity: 0.75;
-	cursor: pointer;
-}
-
 .suggestor-note {
 	font-size: 11pt;
 	opacity: 0.75;
