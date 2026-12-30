@@ -30,7 +30,7 @@
         "id": "Fishing Hut",
         "displayName": "Fishing Hut",
         "description": "An advanced fishing hut. Can fish in large fishing ponds in addition to small ones. Can catch:  \u003Csprite name=[food raw] fish\u003E Fish (\u003Csprite name=grade2\u003E), \u003Csprite name=[mat raw] scales\u003E Scales (\u003Csprite name=grade2\u003E), \u003Csprite name=[mat raw] algae\u003E Algae (\u003Csprite name=grade2\u003E).",
-        "category": "Resource Gathering",
+        "category": "Resource Acquisition",
         "sizeX": 2,
         "sizeY": 2,
         "requiredGoods": [
@@ -47,7 +47,11 @@
         "cityScore": 1,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
         "bait": {
@@ -80,7 +84,7 @@
         "id": "Primitive Fishing Hut",
         "displayName": "Small Fishing Hut",
         "description": "A crude version of a normal fishing hut. It's slower, and can only fish in small fishing ponds. Can catch:  \u003Csprite name=[food raw] fish\u003E Fish (\u003Csprite name=grade1\u003E), \u003Csprite name=[mat raw] scales\u003E Scales (\u003Csprite name=grade1\u003E), \u003Csprite name=[mat raw] algae\u003E Algae (\u003Csprite name=grade1\u003E).",
-        "category": "Resource Gathering",
+        "category": "Resource Acquisition",
         "sizeX": 2,
         "sizeY": 2,
         "requiredGoods": [
@@ -97,6 +101,10 @@
         "cityScore": 1,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [],
+        "comfortTags": [
+            "Cooperation"
+        ]
     }
 ]

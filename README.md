@@ -6,7 +6,7 @@
 
 A simple local interactive web app for against the storm, where you can see which resources require which ingredients to make, or which resources are used in which recipes, as well as all the (shared) needs for the species of your current game.
 
-Game data: **1.10**, updated July 2026. Interface selections are saved in the browser and restored on the next visit.
+Game data: **1.11.5**, updated December 2026. The page asks Steam for the newest game version and warns when the data is older. Interface selections are saved in the browser and restored on the next visit.
 
 Works locally in your web browser without any setup, just click the green `code` button at the top right of the repository and choose download as zip, unzip, and open `index.html`.
 If you download the files I'm currently pulling from CDNs in the `index.html` header and update it to point at the local version it should also work offline.
@@ -18,7 +18,7 @@ If you download the files I'm currently pulling from CDNs in the `index.html` he
 - The selected ingredient will filter the buildings table on buildings that can produce that ingredient.
 
 ## Species Needs
-- Click on any of the species to enable them, click again to disable, select up to 3 species at a time.
+- Click on any of the species to enable them, click again to disable, select up to 4 species at a time (4 is only possible in game with the Sacred Grove modifier or in Training Expeditions).
 - Colors above the needs and species indicate which species require which needs.
 - Needs with multiple colors are shared by multiple selected species.
 

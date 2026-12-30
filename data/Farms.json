@@ -1,7 +1,7 @@
 [
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -25,7 +25,7 @@
         "id": "Grove",
         "displayName": "Forester's Hut",
         "description": "Uses nearby farm fields to grow  \u003Csprite name=[mat raw] resin\u003E Resin (\u003Csprite name=grade2\u003E), \u003Csprite name=[metal] crystalized dew\u003E Crystalized Dew (\u003Csprite name=grade2\u003E).",
-        "category": "Food Production",
+        "category": "Resource Acquisition",
         "sizeX": 2,
         "sizeY": 2,
         "requiredGoods": [
@@ -38,11 +38,17 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 4
+        "workplaces": 4,
+        "proficiencyTags": [
+            "Woodworking"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -79,11 +85,17 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -120,11 +132,17 @@
         "cityScore": 3,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 3
+        "workplaces": 3,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -161,11 +179,15 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": []
     },
     {
         "area": 10,
-        "storage": 40,
+        "storage": 20,
         "recipes": [
             {
                 "product": {
@@ -228,11 +250,17 @@
         "cityScore": 10,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 4
+        "workplaces": 4,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": [
+            "Cooperation"
+        ]
     },
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -269,11 +297,15 @@
         "cityScore": 2,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": []
     },
     {
         "area": 3,
-        "storage": 20,
+        "storage": 12,
         "recipes": [
             {
                 "product": {
@@ -310,6 +342,55 @@
         "cityScore": 3,
         "movable": true,
         "initiallyEssential": false,
-        "workplaces": 2
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": []
+    },
+    {
+        "area": 3,
+        "storage": 12,
+        "recipes": [
+            {
+                "product": {
+                    "name": "[Food Raw] Insects",
+                    "amount": 3
+                },
+                "grade": "Grade1",
+                "plantingTime": 30,
+                "harvestingTime": 30
+            },
+            {
+                "product": {
+                    "name": "[Crafting] Salt",
+                    "amount": 6
+                },
+                "grade": "Grade2",
+                "plantingTime": 30,
+                "harvestingTime": 30
+            }
+        ],
+        "id": "Brineworks",
+        "displayName": "Brineworks",
+        "description": "",
+        "category": "Food Production",
+        "sizeX": 2,
+        "sizeY": 2,
+        "requiredGoods": [
+            {
+                "name": "[Mat Processed] Planks",
+                "amount": 2
+            }
+        ],
+        "constructionTime": 20,
+        "cityScore": 2,
+        "movable": true,
+        "initiallyEssential": false,
+        "workplaces": 2,
+        "proficiencyTags": [
+            "Farming"
+        ],
+        "comfortTags": []
     }
 ]
