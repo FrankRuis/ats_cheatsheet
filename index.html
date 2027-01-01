@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Against the Storm Cheatsheet</title>
     <link rel="icon" href="img/ats.ico"/>
-	<link rel="stylesheet" href="css/style.css?v=suggestor12">
+	<link rel="stylesheet" href="css/style.css?v=suggestor14">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <script crossorigin src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
@@ -801,14 +801,16 @@
 			// How many raw resources are still missing before `good` can be made; 0 = available now
 			const missingCount = (good, have, visited = new Set()) => {
 				if (have.raws.has(good) || have.producing.has(good)) return 0;
-				const raw = isRawResource(good);
 				if (!GOODS[good] || visited.has(good)) return Infinity;
-				if (!hasRecipe(good)) return raw ? 1 : Infinity;
+				// Raw resources count only when ticked: some have recipes (eggs, meat),
+				// but we don't assume you have the building for them
+				if (isRawResource(good)) return 1;
+				if (!hasRecipe(good)) return Infinity;
 				visited.add(good);
 				const viaRecipe = GOODS[good].ingredient_sets.reduce(
 					(total, group) => total + Math.min(...group.map(ing => missingCount(ing, have, visited))), 0);
 				visited.delete(good);
-				return raw ? Math.min(1, viaRecipe) : viaRecipe;
+				return viaRecipe;
 			};
 
 			const GoodIcon = ({ name, onSelect }) => (
@@ -816,32 +818,27 @@
 					title={GOODS[name].displayName} onClick={() => onSelect(name)} />
 			);
 
-			// One box per ingredient slot, direct ingredients only: green = you have it,
-			// yellow = you have to produce it first, red = missing
+			// One box per ingredient slot, direct ingredients only: green = you have it, red = missing
 			const IngredientSlots = ({ good, have, onSelect }) => GOODS[good].ingredient_sets.map((group, i) => {
-				const owned = group.find(ing => have.raws.has(ing) || have.producing.has(ing));
-				const makeable = group.filter(ing => missingCount(ing, have) === 0);
-				const [state, shown] = owned ? ['ready', [owned]]
-					: makeable.length ? ['make', makeable]
-					: ['missing', group];
+				const owned = group.filter(ing => have.raws.has(ing) || have.producing.has(ing));
 				return (
-					<span key={i} className={`suggestor-slot suggestor-${state}`}>
-						{shown.map(ing => <GoodIcon key={ing} name={ing} onSelect={onSelect} />)}
+					<span key={i} className={`suggestor-slot suggestor-${owned.length ? 'ready' : 'missing'}`}>
+						{(owned.length ? owned : group).map(ing => <GoodIcon key={ing} name={ing} onSelect={onSelect} />)}
 					</span>
 				);
 			});
 
 			// Shared by the middle and the "I want" column, so a misclick can be undone in either
-			const MakingCheckbox = ({ good, checked, onToggle }) => (
-				<label className="suggestor-making">
+			const MakingCheckbox = ({ good, checked, onToggle, label = 'making' }) => (
+				<label className="suggestor-making" title={label}>
 					<input type="checkbox" checked={checked} onChange={() => onToggle(good)}
-						aria-label={`Making ${GOODS[good].displayName}`} />
-					making
+						aria-label={`${label} ${GOODS[good].displayName}`} />
 				</label>
 			);
 
-			const GoalRow = ({ goal, have, serviceBuildings, onSelect, onToggleProducing, isSpeciesSelected }) => {
+			const GoalRow = ({ goal, have, serviceBuildings, onSelect, onToggleProducing, onToggleRaw, isSpeciesSelected }) => {
 				const providers = NEED_TO_SERVICE_BUILDINGS[goal.need] || [];
+				const raw = isRawResource(goal.good);
 				const made = have.producing.has(goal.good);
 				return (
 					<div className="suggestor-goal">
@@ -854,36 +851,40 @@
 								))}
 								{goal.quest && <span className="suggestor-tag">wanted</span>}
 								{goal.neededFor.length > 0 && (
-									<span className="suggestor-for">for {goal.neededFor.map(good => (
+									<span className="suggestor-for">needed for {goal.neededFor.map(good => (
 										<img key={good} className="suggestor-species" src={GOODS[good].icon_path}
 											alt={GOODS[good].displayName} title={GOODS[good].displayName} />
 									))}</span>
 								)}
 							</span>
 						</span>
-						{!made && <IngredientSlots good={goal.good} have={have} onSelect={onSelect} />}
+						{!raw && (!made || openSlots(goal.good, have).length > 0) && <IngredientSlots good={goal.good} have={have} onSelect={onSelect} />}
 						{providers.length > 0 && !providers.some(id => serviceBuildings.includes(id)) && (
 							<span className="suggestor-tag" title={providers.map(id => BUILDINGS[id].displayName).join(', ')}>
 								needs service building
 							</span>
 						)}
-						<MakingCheckbox good={goal.good} checked={made} onToggle={onToggleProducing} />
+						{raw
+							? <MakingCheckbox good={goal.good} checked={have.raws.has(goal.good)} onToggle={onToggleRaw} label="have" />
+							: <MakingCheckbox good={goal.good} checked={made} onToggle={onToggleProducing} />}
 					</div>
 				);
 			};
 
-			// Goods to produce before `good`: at most one per ingredient slot you cannot fill yet
-			const prerequisitesOf = (good, have, usage) => have.producing.has(good) ? [] : GOODS[good].ingredient_sets
-				.filter(group => !group.some(ing => have.raws.has(ing) || have.producing.has(ing)))
-				.map(group => {
-					const candidates = group.filter(ing => hasRecipe(ing) && (!isRawResource(ing) || missingCount(ing, have) === 0));
-					const makeable = candidates.filter(ing => missingCount(ing, have) === 0);
-					// if nothing can be made yet, finding a raw resource is simpler than a longer chain
-					const options = makeable.length ? makeable : (group.some(isRawResource) ? [] : candidates);
-					return [...options].sort((a, b) =>
-						missingCount(a, have) - missingCount(b, have) || (usage[b] || 0) - (usage[a] || 0) || a.localeCompare(b))[0];
-				})
-				.filter(Boolean);
+			// Ingredient slots of `good` that nothing you have or produce fills
+			const openSlots = (good, have) => GOODS[good].ingredient_sets
+				.filter(group => !group.some(ing => have.raws.has(ing) || have.producing.has(ing)));
+
+			// Least of `ing` that any building needs for one unit of `good`
+			const amountPerUnit = (good, ing) => Math.min(...Object.values(BUILDINGS).flatMap(b => b.recipes)
+				.filter(r => r.ingredients && r.product.name === good)
+				.flatMap(r => r.ingredients.flat().filter(i => i.name === ing).map(i => i.amount / r.product.amount)));
+
+			// Everything that could fill an open slot of `good`, so picking any one of a slot's options removes
+			// the rest. Used by more recipes first, then the one a recipe needs less of
+			const prerequisitesOf = (good, have, usage) => isRawResource(good) ? []
+				: [...new Set(openSlots(good, have).flat())].sort((a, b) =>
+					(usage[b] || 0) - (usage[a] || 0) || amountPerUnit(good, a) - amountPerUnit(good, b) || a.localeCompare(b));
 
 			const SuggestorContent = ({ onSelect }) => {
 				const saved = loadSavedState();
@@ -927,26 +928,21 @@
 				const demand = (good) => describe(good).species.filter(s => selected.includes(s)).length;
 				const price = (good) => GOODS[good].tradingSellValue;
 				const usage = {};
-				const candidates = [...new Set([...wanted, ...NEEDED_GOODS])]
-					.filter(good => (wanted.includes(good) || demand(good) > 0) && !isCovered(good));
-				candidates.forEach(good => new Set(GOODS[good].ingredient_sets.flat()).forEach(ing => usage[ing] = (usage[ing] || 0) + 1));
+				// Ticked as "making" but still short of an ingredient: its prerequisites stay on the list
+				const isStarved = (good) => have.producing.has(good) && openSlots(good, have).length > 0;
+				const candidates = [...new Set([...wanted, ...NEEDED_GOODS, ...producing])]
+					.filter(good => isStarved(good) || ((wanted.includes(good) || demand(good) > 0) && !isCovered(good)));
+				candidates.forEach(good => new Set(openSlots(good, have).flat()).forEach(ing => usage[ing] = (usage[ing] || 0) + 1));
 
-				// How many goods have to be produced before this one
-				const chainLength = (good, seen = new Set()) => {
-					prerequisitesOf(good, have, usage).filter(pre => !seen.has(pre)).forEach(pre => {
-						seen.add(pre);
-						chainLength(pre, seen);
-					});
-					return seen.size;
-				};
-				// Tiers: wanted, then needs you can make, then needs lacking a resource.
-				// Trade value only breaks ties.
-				const tier = (good) => wanted.includes(good) ? 0 : missingCount(good, have) === 0 ? 1 : 2;
+				// A starved good ranks as if it were not made yet
+				const missing = (good) => missingCount(good,
+					{ ...have, producing: new Set(producing.filter(other => other !== good)) });
+				const tier = (good) => wanted.includes(good) ? 0 : missing(good) === 0 ? 1 : 2;
 				const targets = candidates.sort((a, b) =>
 					tier(a) - tier(b)
-					|| (tier(a) === 1 ? 0 : missingCount(a, have) - missingCount(b, have))
+					|| (tier(a) === 1 ? 0 : missing(a) - missing(b))
 					|| demand(b) - demand(a)
-					|| chainLength(a) - chainLength(b)
+					|| openSlots(a, have).length - openSlots(b, have).length
 					|| price(b) - price(a)
 					|| a.localeCompare(b));
 
@@ -964,8 +960,9 @@
 				};
 				targets.forEach(good => place(good));
 
-				const todo = [...rows.values()];
 				const covered = producing.filter(isCovered).map(describe);
+				// Starved goods that are covered already show under "In production"
+				const todo = [...rows.values()].filter(row => !isCovered(row.good));
 				const unwanted = NEEDED_GOODS
 					.filter(good => !rows.has(good) && !have.producing.has(good) && !wanted.includes(good) && demand(good) === 0)
 					.sort((a, b) => missingCount(a, have) - missingCount(b, have) || price(b) - price(a) || a.localeCompare(b))
@@ -974,7 +971,8 @@
 				const goalRows = (goals) => goals.map(goal => (
 					<GoalRow key={goal.good} goal={goal} have={have} onSelect={onSelect}
 						serviceBuildings={serviceBuildings} isSpeciesSelected={isSpeciesSelected}
-						onToggleProducing={(good) => toggle(setProducing, good)} />
+						onToggleProducing={(good) => toggle(setProducing, good)}
+						onToggleRaw={(good) => toggle(setRawResources, good)} />
 				));
 
 				const checkbox = (key, checked, onChange, icon, label) => (
@@ -1027,7 +1025,7 @@
 							<div className="ats-container icon-grid suggestor-main">
 								<div className="grid-header ats-infobox-header-title">What to do</div>
 								<div className="icon-grid-wrapper suggestor-goals">
-									<div className="suggestor-note">green = you have it · yellow = produce it first · red = missing</div>
+									<div className="suggestor-note">green = you have it · red = missing</div>
 									{goalRows(todo)}
 									{covered.length > 0 && (
 										<details className="suggestor-group" open>

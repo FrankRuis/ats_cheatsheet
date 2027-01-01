@@ -841,11 +841,6 @@ input:checked + .slider:before {
 	background: #eb4d4b22;
 }
 
-.suggestor-make {
-	border-color: var(--ats-yellow, gold);
-	background: #ffd70022;
-}
-
 .suggestor-tag {
 	font-size: 10pt;
 	border: 1px solid var(--ats-gold, #a79372);
@@ -860,6 +855,12 @@ input:checked + .slider:before {
 	margin-left: auto;
 	font-size: 10pt;
 	cursor: pointer;
+}
+
+.suggestor-for {
+	font-size: 9pt;
+	letter-spacing: normal;
+	opacity: 0.75;
 }
 
 .suggestor-note {
