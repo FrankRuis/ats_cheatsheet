@@ -924,6 +924,8 @@
 					const providers = NEED_TO_SERVICE_BUILDINGS[describe(good).need];
 					return have.producing.has(good) && (!providers || providers.some(id => serviceBuildings.includes(id)));
 				};
+				const hasServiceBuilding = (good) => (NEED_TO_SERVICE_BUILDINGS[describe(good).need] || [])
+					.some(id => serviceBuildings.includes(id));
 				const selected = species.length ? species : speciesNames;
 				const demand = (good) => describe(good).species.filter(s => selected.includes(s)).length;
 				const price = (good) => GOODS[good].tradingSellValue;
@@ -943,6 +945,7 @@
 					|| (tier(a) === 1 ? 0 : missing(a) - missing(b))
 					|| demand(b) - demand(a)
 					|| openSlots(a, have).length - openSlots(b, have).length
+					|| hasServiceBuilding(b) - hasServiceBuilding(a)
 					|| price(b) - price(a)
 					|| a.localeCompare(b));
 
@@ -1017,8 +1020,11 @@
 										{goodCheckboxes(RAW_RESOURCES, rawResources, setRawResources)}
 									</div>
 									<div>
-										<div className="suggestor-section">In production</div>
+										<div className="suggestor-section">Intermediate goods</div>
 										{goodCheckboxes(INTERMEDIATE_GOODS, producing, setProducing)}
+										<div className="suggestor-section">Service buildings</div>
+										{SERVICE_BUILDINGS.map(id => checkbox(id, serviceBuildings.includes(id),
+											() => toggle(setServiceBuildings, id), BUILDINGS[id].icon, BUILDINGS[id].displayName))}
 									</div>
 								</div>
 							</div>
@@ -1047,15 +1053,12 @@
 									<div>
 										<div className="suggestor-section">Intermediate goods</div>
 										{wantedCheckboxes(INTERMEDIATE_GOODS)}
-										<div className="suggestor-section">Service buildings I have</div>
-										{SERVICE_BUILDINGS.map(id => checkbox(id, serviceBuildings.includes(id),
-											() => toggle(setServiceBuildings, id), BUILDINGS[id].icon, BUILDINGS[id].displayName))}
+										<div className="suggestor-section">Other</div>
+										{wantedCheckboxes(OTHER_GOODS)}
 									</div>
 									<div>
 										<div className="suggestor-section">Needed goods</div>
 										{wantedCheckboxes(NEEDED_GOODS)}
-										<div className="suggestor-section">Other</div>
-										{wantedCheckboxes(OTHER_GOODS)}
 									</div>
 								</div>
 							</div>
