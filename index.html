@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Against the Storm Cheatsheet</title>
     <link rel="icon" href="img/ats.ico"/>
-	<link rel="stylesheet" href="css/style.css?v=1.11.5">
+	<link rel="stylesheet" href="css/style.css?v=suggestor14">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react@17/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/@babel/standalone@7.29.7/babel.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/react-beautiful-dnd@13.1.1/dist/react-beautiful-dnd.min.js"></script>
     <script type="text/javascript" src="js/goods.json?v=1.11.5"></script>
@@ -20,16 +19,7 @@
         <h1 id="firstHeading" class="firstHeading mw-first-heading"><span class="mw-page-title-main">Against the Storm Cheatsheet</span> <a href="https://github.com/FrankRuis/ats_cheatsheet" target="_blank"><i class="fa-brands fa-github"></i></a></h1>
 		<div class="data-version" id="data-version">Game data: 1.11.5 · Updated December 2026</div>
 
-        <div class="container-block" id="block_1">
-
-        </div>
-		
-		<hr>
-		
-        <div class="container-block" id="block_2">
-
-        </div>
-		
+        <div id="app"></div>
 
         <!-- React code -->
         <script type="text/babel">
@@ -209,7 +199,7 @@
                     for (const req in BUILDINGS[building]["requiredGoods"]) {
                         var n = BUILDINGS[building]["requiredGoods"][req]["name"];
                         var reqGood = GOODS[n];
-                        cost.push({"amount": BUILDINGS[building]["requiredGoods"][req]["amount"], "icon_path": reqGood["icon_path"], "name": reqGood["displayName"]});
+                        cost.push({"id": n, "amount": BUILDINGS[building]["requiredGoods"][req]["amount"], "icon_path": reqGood["icon_path"], "name": reqGood["displayName"]});
                     }
 
                     formattedBuildings.push({
@@ -228,44 +218,10 @@
             const { formattedBuildings: FORMATTED_BUILDINGS, per_cat: PER_CAT } = buildFormattedBuildings();
 
             // Ingredients
-            const IngredientGrid = ({ rows, columns }) => {
-				const savedIngredientState = loadSavedState();
-				const initialActiveElement = savedIngredientState.activeIngredient in GOODS ? savedIngredientState.activeIngredient : null;
-				const initialReverseIngredients = savedIngredientState.reverseIngredients === true;
-				const [highlightedSet, setHighlightedSet] = useState(initialActiveElement
-					? (initialReverseIngredients ? GOODS[initialActiveElement]['reverse_set'] : GOODS[initialActiveElement]['ingredient_sets'])
-					: null);
-				const [activeElement, setActiveElement] = useState(initialActiveElement);
-				const [reverseIngredients, setReverseIngredients] = useState(initialReverseIngredients);
-
-                const handleIconClick = (iconName) => {
-					const newHighlightedSet = reverseIngredients ? GOODS[iconName]['reverse_set'] : GOODS[iconName]['ingredient_sets'];
-					let newActiveElement = iconName;
-                    if (highlightedSet) {
-                        if (highlightedSet.includes(iconName) || activeElement === iconName) {
-                            setHighlightedSet(null);
-                            setActiveElement(null);
-							newActiveElement = null;
-                        } else {
-                            setHighlightedSet(newHighlightedSet);
-                            setActiveElement(iconName);
-                        }
-                    } else {
-                        setHighlightedSet(newHighlightedSet);
-                        setActiveElement(iconName);
-                    }
-					saveState({ activeIngredient: newActiveElement });
-					document.getElementById("AllButton").click();
-                };
-
-				const handleReverseChange = (event) => {
-					const checked = event.target.checked;
-					setReverseIngredients(checked);
-					saveState({ reverseIngredients: checked });
-					if (activeElement) {
-						setHighlightedSet(checked ? GOODS[activeElement]['reverse_set'] : GOODS[activeElement]['ingredient_sets']);
-					}
-				};
+            const IngredientGrid = ({ rows, columns, activeElement, reverseIngredients, onSelect, onReverseChange }) => {
+				const highlightedSet = activeElement
+					? GOODS[activeElement][reverseIngredients ? 'reverse_set' : 'ingredient_sets']
+					: null;
 
                 const isIconHighlighted = (iconName) => {
                     if (!highlightedSet || !activeElement) return true;
@@ -306,7 +262,7 @@
                         {"Ingredient Grid"}
                         <label className="switch tooltip">
                             <span className="tooltiptext">Requires / Needed for</span>
-							<input type="checkbox" id="reverse-ingredients" checked={reverseIngredients} onChange={handleReverseChange} />
+							<input type="checkbox" id="reverse-ingredients" checked={reverseIngredients} onChange={(event) => onReverseChange(event.target.checked)} />
                             <span className="slider slider-round"></span>
                         </label>
                     </div>
@@ -317,7 +273,7 @@
                                     <div
                                     key={iconName}
                                     className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? (isIconMainHighlighted(iconName) ? ' icon-active' : '') : ' icon-inactive'}`}
-                                    onClick={() => handleIconClick(iconName)}
+                                    onClick={() => onSelect(iconName)}
                                     style={{ borderTop: (isIconHighlighted(iconName) && activeElement && activeElement != iconName) ? '5px solid ' + getColor(iconName) : '5px solid rgba(0, 0, 0, 0)' }}
                                     id={iconName}
                                     >
@@ -335,19 +291,12 @@
             };
 
             // Needs
-            const NeedsGrid = ({ rows, columns }) => {
-				const savedSpecies = loadSavedState().species;
-				const initialActiveSpecies = Array.isArray(savedSpecies)
-					? savedSpecies.filter(name => name in SPECIES).slice(0, MAX_SPECIES)
-					: [];
-				const [highlightedSet, setHighlightedSet] = useState(initialActiveSpecies.length > 0
-					? initialActiveSpecies.map(name => [...SPECIES[name], name])
-					: null);
-				const [activeSpecies, setActiveSpecies] = useState(initialActiveSpecies.length > 0 ? initialActiveSpecies : null);
-				window.currentSpeciesSelection = activeSpecies ? [...activeSpecies] : [];
+            const NeedsGrid = ({ rows, columns, activeSpecies, onSelect }) => {
+				const hasSelection = activeSpecies.length > 0;
+				const highlightedSet = activeSpecies.map(name => [...SPECIES[name], name]);
 
                 const getColors = (iconName) => {
-                    if (!highlightedSet || !activeSpecies) return [];
+                    if (!hasSelection) return [];
                     var colors = ['purple', 'orange', 'green', 'deepskyblue'];
                     var active_colors = [];
                     for (let i = 0; i < highlightedSet.length; i++) {
@@ -377,58 +326,9 @@
 					return '';
 				};
 
-                const handleIconClick = (iconName) => {
-                    if (!(iconName in SPECIES)) {
-                        if (iconName in NEEDTRANS) iconName = NEEDTRANS[iconName];
-                        document.getElementById(iconName).click()
-                        return;
-                    }
-
-					var newActiveSpecies = activeSpecies ? [...activeSpecies] : null;
-                    if (activeSpecies) {
-                        if (activeSpecies.includes(iconName)) {
-                            if (activeSpecies.length == 1) {
-                                newActiveSpecies = null;
-                                setActiveSpecies(newActiveSpecies);
-                            } else {
-                                newActiveSpecies.splice(newActiveSpecies.indexOf(iconName), 1);
-                                setActiveSpecies(newActiveSpecies);
-                            }
-                        } else {
-                            if (activeSpecies.length >= MAX_SPECIES) return;
-                            newActiveSpecies.push(iconName);
-                            setActiveSpecies(newActiveSpecies);
-                        }
-                    } else {
-                        newActiveSpecies = [iconName];
-                        setActiveSpecies(newActiveSpecies);
-                    }
-                    highlightNeeds(newActiveSpecies);
-
-                    // Broadcast for the Best Buildings tab (separate React tree)
-                    window.currentSpeciesSelection = newActiveSpecies ? [...newActiveSpecies] : [];
-					saveState({ species: window.currentSpeciesSelection });
-                    window.dispatchEvent(new CustomEvent('speciesSelection', { detail: window.currentSpeciesSelection }));
-                };
-
-                const highlightNeeds = (newActiveSpecies) => {
-                    var newHighlightedSet = null;
-                    if (newActiveSpecies) {
-                        for (const iconName of newActiveSpecies) {
-							var names = [...SPECIES[iconName], iconName];
-                            if (!newHighlightedSet) {
-                                newHighlightedSet = [names];
-                            } else {
-                                newHighlightedSet.push(names);
-                            }
-                        }
-                    }
-                    setHighlightedSet(newHighlightedSet);
-                }
-
                 const isIconHighlighted = (iconName) => {
-                    if (!highlightedSet || !activeSpecies) return true;
-                    return highlightedSet.flat().includes(iconName) || activeSpecies.includes(iconName);
+                    if (!hasSelection) return true;
+                    return highlightedSet.flat().includes(iconName);
                 };
 
                 // Generate grid layout from the SPECIES keys
@@ -468,8 +368,8 @@
                                     key={iconName}
                                     className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? '' : ' icon-inactive'}`}
 									id={iconName}
-                                    onClick={() => handleIconClick(iconName)}
-                                    style={{ borderTop: (isIconHighlighted(iconName) && activeSpecies) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && activeSpecies) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
+                                    onClick={() => onSelect(iconName)}
+                                    style={{ borderTop: (isIconHighlighted(iconName) && hasSelection) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && hasSelection) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
                                     >
                                         <img src={SPECIES_ICONS[iconName]} alt={iconName} title={iconName} />
                                     </div>
@@ -483,8 +383,8 @@
                                         <div
                                         key={iconName}
                                         className={`ats-single-ingredient-icon icon${isIconHighlighted(iconName) ? '' : ' icon-inactive'}${getSharedNeedClass(iconName)}`}
-                                        onClick={() => handleIconClick(iconName)}
-                                        style={{ borderTop: (isIconHighlighted(iconName) && activeSpecies) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && activeSpecies) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
+                                        onClick={() => onSelect(iconName)}
+                                        style={{ borderTop: (isIconHighlighted(iconName) && hasSelection) ? '5px solid' : '5px solid rgba(0, 0, 0, 0)', borderImage: (isIconHighlighted(iconName) && hasSelection) ? getLinearGradient(getColors(iconName)) + ' 5' : 'unset' }}
                                         >
                                             <img src={SPECIES_ICONS[iconName]} alt={iconName} title={iconName} />
                                         </div>
@@ -498,28 +398,19 @@
             };
 			
 			// Buildings data table
-			const DataTable = () => {
+			const DataTable = ({ activeIngredient, activeCats, setActiveCats, onSelect }) => {
 				const per_cat = PER_CAT;
 				const savedTableState = loadSavedState();
-				const categoryNames = Object.keys(per_cat);
-				const initialActiveCats = Array.isArray(savedTableState.activeCategories)
-					? [...new Set(savedTableState.activeCategories.map(category =>
-						['Resource Gathering', 'Extraction Building'].includes(category) ? 'Resource Acquisition' : category))]
-						.filter(category => categoryNames.includes(category))
-					: categoryNames;
 				const initialActiveFilts = Array.isArray(savedTableState.buildingFilters)
 					? savedTableState.buildingFilters.filter(filter => ['Products', 'Costs'].includes(filter))
 					: ['Products'];
-				const [data, setData] = useState(FORMATTED_BUILDINGS);
 				const [searchTerm, setSearchTerm] = useState(typeof savedTableState.buildingSearch === 'string' ? savedTableState.buildingSearch : '');
 				const [sortKey, setSortKey] = useState(['category', 'building', 'products', 'cost'].includes(savedTableState.sortKey) ? savedTableState.sortKey : 'category');
 				const [sortDirection, setSortDirection] = useState(['asc', 'desc'].includes(savedTableState.sortDirection) ? savedTableState.sortDirection : 'asc');
-				const [activeCats, setActiveCats] = useState(initialActiveCats);
 				const [activeFilts, setActiveFilts] = useState(initialActiveFilts);
 
 				useEffect(() => saveState({ buildingSearch: searchTerm }), [searchTerm]);
 				useEffect(() => saveState({ sortKey, sortDirection }), [sortKey, sortDirection]);
-				useEffect(() => saveState({ activeCategories: activeCats }), [activeCats]);
 				useEffect(() => saveState({ buildingFilters: activeFilts }), [activeFilts]);
 
 				const handleSearch = (event) => {
@@ -541,11 +432,7 @@
 					}
 				};
 				
-                const handleIconClick = (iconName) => {
-                    document.getElementById(iconName).click();
-                };
-
-				const sortedData = [...data].sort((a, b) => {
+				const sortedData = [...FORMATTED_BUILDINGS].sort((a, b) => {
 					if (!sortKey || sortDirection === null) return 0; // Check for null sortDirection
 
 					const aValue = a[sortKey];
@@ -600,8 +487,6 @@
 					}
 				};
 				
-				const activeIngredient = document.getElementsByClassName("icon-active");
-				
 				const filteredData = sortedData.filter(item => {
 					if (activeCats.indexOf(item.category) == -1) {
 						return false;
@@ -617,8 +502,8 @@
 						products = "";
 					}
 					const searchString = `${item.building} ${products} ${cost}`.toLowerCase(); // Customize search
-					if (activeIngredient.length > 0) {
-						return searchString.includes('name":"'+activeIngredient[0].id.toLowerCase());
+					if (activeIngredient) {
+						return searchString.includes('name":"'+activeIngredient.toLowerCase());
 					}
 					
 					return searchString.includes(searchTerm.toLowerCase());
@@ -630,7 +515,7 @@
 							{"Buildings"}
 						</div>
 						<div className="icon-grid-wrapper">
-							{(activeIngredient.length == 0) ? 
+							{!activeIngredient ? 
 							<div><input type="text" placeholder="Search" id="SearchInput" value={searchTerm} onChange={handleSearch} /></div>
 							:
 								<div>
@@ -640,7 +525,7 @@
 								</div>
 							}
 							<div>
-							<button onClick={() => handleFilter("all")} id="AllButton" className={(activeCats.length == Object.keys(per_cat).length) ? "cat-active" : "cat-inactive"}>all</button>
+							<button onClick={() => handleFilter("all")} className={(activeCats.length == Object.keys(per_cat).length) ? "cat-active" : "cat-inactive"}>all</button>
 							{Object.keys(per_cat).map((catItem, catIndex) => ( 
 								<button key={catItem} onClick={() => handleFilter(catItem)} className={(activeCats.indexOf(catItem) == -1) ? "cat-inactive" : "cat-active"}>{catItem}</button>
 							))}
@@ -678,12 +563,12 @@
 											</td>
 											<td>
 												{item.products.map((productItem, productIndex) => (
-												  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
+												  <div key={productIndex}><img onClick={() => onSelect(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}</div>
 												))}
 											</td>
 											<td>
 												{item.cost.map((costItem, costIndex) => (
-												  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => handleIconClick(costItem.name)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
+												  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => onSelect(costItem.id)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
 												))}
 											</td>
 										</tr>
@@ -697,11 +582,8 @@
 			};
 
 			// Drag and drop
-			const DraggableContainer = () => {
-				const [items, setItems] = useState([
-					{ id: "ingredients", content: <IngredientGrid rows={9} columns={8} /> },
-					{ id: "needs", content: <NeedsGrid rows={4} columns={7} /> },
-				]);
+			const DraggableContainer = ({ panels }) => {
+				const [items, setItems] = useState(["ingredients", "needs"]);
 
 				const [direction, setDirection] = useState("horizontal");
 
@@ -740,7 +622,7 @@
 									}}
 								>
 									{items.map((item, index) => (
-										<Draggable key={item.id} draggableId={item.id} index={index}>
+										<Draggable key={item} draggableId={item} index={index}>
 											{(provided) => (
 												<div
 													ref={provided.innerRef}
@@ -752,7 +634,7 @@
 														cursor: "grab", 
 													}}
 												>
-													{item.content}
+													{panels[item]}
 												</div>
 											)}
 										</Draggable>
@@ -765,49 +647,10 @@
 				);
 			};
 			
-			const ImageUploader = () => {
-				const [image, setImage] = useState(localStorage.getItem('uploadedImage') || null); // Load from localStorage
-
-				const handleImageUpload = (event) => {
-					const file = event.target.files[0];
-
-					if (file) {
-						const reader = new FileReader();
-
-						reader.onloadend = () => {
-							const base64String = reader.result;
-							setImage(base64String);
-							localStorage.setItem('uploadedImage', base64String); // Store in localStorage
-						};
-
-						reader.readAsDataURL(file);
-					}
-				};
-
-				const handleClearImage = () => {
-					setImage(null);
-					localStorage.removeItem('uploadedImage');
-				}
-
-				return (
-					<div>
-						<input type="file" accept="image/*" onChange={handleImageUpload} />
-						{image && (
-							<div>
-								<img src={image} alt="Uploaded Image" style={{ maxWidth: '200px', maxHeight: '200px' }} /> {/* Display image */}
-								<button onClick={handleClearImage}>Clear Image</button>
-							</div>
-						)}
-					</div>
-				);
-			};
-			
             // Overlapping Needs
-            const OverlappingNeeds = () => {
+            const OverlappingNeeds = ({ onSelect }) => {
                 const handleIconClick = (iconName) => {
-					if (iconName == "None") return;
-					if (iconName in NEEDTRANS) iconName = NEEDTRANS[iconName];
-					document.getElementById(iconName).click();
+					if (iconName != "None") onSelect(iconName);
                 };
 
                 // Generate grid layout from the SPECIES keys
@@ -920,7 +763,6 @@
 
 			ReactDOM.render(<VersionStatus />, document.querySelector("#data-version"));
 
-			ReactDOM.render(<DraggableContainer />, document.querySelector("#block_1"));
 			
 			// Raw resources: from wiki "Raw Food" + "Raw Crafting Materials" + Wood + Water + Sea Marrow.
 			// https://wiki.hoodedhorse.com/Against_the_Storm/Resources
@@ -932,540 +774,291 @@
 				'Drizzle Water', 'Clearance Water', 'Storm Water'
 			];
 
-			const INGREDIENT_GROUP_COLORS = ['#1e90ff', '#eb4d4b', '#f1f2f6'];
-			const INGREDIENT_GROUP_COLORS_ALPHA = ['#1e90ff66', '#eb4d4b66', '#f1f2f699'];
-			const INGREDIENT_GROUP_NAMES = ['blue', 'red', 'gray'];
+			const GROUP_COLORS = ['#1e90ff', '#eb4d4b', '#f1f2f6'];
 
 			const isRawResource = (name) => RAW_RESOURCES.includes(name);
+			const hasRecipe = (name) => GOODS[name].ingredient_sets.length > 0;
 
 			const NEEDED_GOODS = [...new Set(NEEDS.map(n => NEEDTRANS[n] || n))].filter(g => GOODS[g]).sort();
 			const TRANSITIONAL_GOODS = Object.keys(GOODS)
-				.filter(g => !isRawResource(g) && GOODS[g].ingredient_sets && GOODS[g].ingredient_sets.length > 0 && !NEEDED_GOODS.includes(g))
+				.filter(g => !isRawResource(g) && hasRecipe(g) && !NEEDED_GOODS.includes(g))
 				.sort();
-			const ingredientsUsedByNeededGoods = new Set();
-			NEEDED_GOODS.forEach(need => {
-				const good = GOODS[need];
-				if (good && good.ingredient_sets) {
-					good.ingredient_sets.forEach(group => group.forEach(ing => ingredientsUsedByNeededGoods.add(ing)));
-				}
-			});
-			const TRANSITIONAL_FOR_NEEDED = TRANSITIONAL_GOODS.filter(g => ingredientsUsedByNeededGoods.has(g));
+			const ingredientsUsedByNeededGoods = new Set(NEEDED_GOODS.flatMap(g => GOODS[g].ingredient_sets.flat()));
+			const INTERMEDIATE_GOODS = TRANSITIONAL_GOODS.filter(g => ingredientsUsedByNeededGoods.has(g));
 			const OTHER_GOODS = TRANSITIONAL_GOODS.filter(g => !ingredientsUsedByNeededGoods.has(g));
-			const SERVICE_BUILDINGS = Object.entries(BUILDINGS)
-				.filter(([, b]) => b.category === 'City Buildings')
-				.map(([id]) => id)
-				.sort();
+			const WANTABLE_GOODS = [...INTERMEDIATE_GOODS, ...NEEDED_GOODS, ...OTHER_GOODS];
+
 			const NEED_TO_SERVICE_BUILDINGS = {};
-			SERVICE_BUILDINGS.forEach(bid => {
-				const b = BUILDINGS[bid];
-				if (b.recipes) {
-					b.recipes.forEach(r => {
-						const need = (r.servedNeed || r.product?.name || '').trim();
-						if (need) {
-							const norm = need === 'Leasiure' ? 'Leisure' : need;
-							if (!(norm in NEED_TO_SERVICE_BUILDINGS)) NEED_TO_SERVICE_BUILDINGS[norm] = [];
-							if (!NEED_TO_SERVICE_BUILDINGS[norm].includes(bid)) NEED_TO_SERVICE_BUILDINGS[norm].push(bid);
-						}
-					});
-				}
+			Object.entries(BUILDINGS)
+				.filter(([, b]) => b.category === 'City Buildings')
+				.forEach(([id, b]) => b.recipes.forEach(r => {
+					const need = r.servedNeed === 'Leasiure' ? 'Leisure' : r.servedNeed;
+					if (!need) return;
+					NEED_TO_SERVICE_BUILDINGS[need] = [...new Set([...(NEED_TO_SERVICE_BUILDINGS[need] || []), id])];
+				}));
+			const SERVICE_BUILDINGS = [...new Set(Object.values(NEED_TO_SERVICE_BUILDINGS).flat())].sort();
+
+			// How many raw resources are still missing before `good` can be made; 0 = available now
+			const missingCount = (good, have, visited = new Set()) => {
+				if (have.raws.has(good) || have.producing.has(good)) return 0;
+				if (!GOODS[good] || visited.has(good)) return Infinity;
+				// Raw resources count only when ticked: some have recipes (eggs, meat),
+				// but we don't assume you have the building for them
+				if (isRawResource(good)) return 1;
+				if (!hasRecipe(good)) return Infinity;
+				visited.add(good);
+				const viaRecipe = GOODS[good].ingredient_sets.reduce(
+					(total, group) => total + Math.min(...group.map(ing => missingCount(ing, have, visited))), 0);
+				visited.delete(good);
+				return viaRecipe;
+			};
+
+			const GoodIcon = ({ name, onSelect }) => (
+				<img className="suggestor-good" src={GOODS[name].icon_path} alt={GOODS[name].displayName}
+					title={GOODS[name].displayName} onClick={() => onSelect(name)} />
+			);
+
+			// One box per ingredient slot, direct ingredients only: green = you have it, red = missing
+			const IngredientSlots = ({ good, have, onSelect }) => GOODS[good].ingredient_sets.map((group, i) => {
+				const owned = group.filter(ing => have.raws.has(ing) || have.producing.has(ing));
+				return (
+					<span key={i} className={`suggestor-slot suggestor-${owned.length ? 'ready' : 'missing'}`}>
+						{(owned.length ? owned : group).map(ing => <GoodIcon key={ing} name={ing} onSelect={onSelect} />)}
+					</span>
+				);
 			});
 
-			const isIngredientAvailable = (ingredient, rawSet, visited = new Set()) => {
-				if (visited.has(ingredient)) return false;
-				if (!GOODS[ingredient]) return false;
-				if (isRawResource(ingredient)) return rawSet.has(ingredient);
-				const sets = GOODS[ingredient].ingredient_sets;
-				if (!sets || sets.length === 0) return false;
-				visited.add(ingredient);
-				const available = sets.every(group =>
-					group.some(ing => isIngredientAvailable(ing, rawSet, visited))
-				);
-				visited.delete(ingredient);
-				return available;
-			};
+			// Shared by the middle and the "I want" column, so a misclick can be undone in either
+			const MakingCheckbox = ({ good, checked, onToggle, label = 'making' }) => (
+				<label className="suggestor-making" title={label}>
+					<input type="checkbox" checked={checked} onChange={() => onToggle(good)}
+						aria-label={`${label} ${GOODS[good].displayName}`} />
+				</label>
+			);
 
-			const getFirstAvailableInGroup = (group, rawSet) =>
-				group.find(ing => isIngredientAvailable(ing, rawSet));
-
-			const getMinRawsToAddForIngredient = (ingredient, rawSet, visited = new Set()) => {
-				if (visited.has(ingredient)) return Infinity;
-				if (!GOODS[ingredient]) return Infinity;
-				if (isRawResource(ingredient)) return rawSet.has(ingredient) ? 0 : 1;
-				const sets = GOODS[ingredient].ingredient_sets;
-				if (!sets || sets.length === 0) return Infinity;
-				visited.add(ingredient);
-				let total = 0;
-				for (const group of sets) {
-					const minCost = Math.min(...group.map(ing => getMinRawsToAddForIngredient(ing, rawSet, visited)));
-					total += minCost;
-				}
-				visited.delete(ingredient);
-				return total;
-			};
-
-			const getMinRawsToAdd = (goodName, currentRawResources) => {
-				const rawSet = new Set(currentRawResources);
-				const good = GOODS[goodName];
-				if (!good || !good.ingredient_sets) return 0;
-				let total = 0;
-				for (const group of good.ingredient_sets) {
-					const minCost = Math.min(...group.map(ing => getMinRawsToAddForIngredient(ing, rawSet)));
-					total += minCost;
-				}
-				return total;
-			};
-
-			const getLookOutFor = (goodName, currentRawResources, hasRecipeBuilding = [], need = null, hasServiceBuilding = []) => {
-				const rawSet = new Set(currentRawResources);
-				const good = GOODS[goodName];
-				if (!good || !good.ingredient_sets) return [];
-				const suggestions = [];
-				const buildingGoodsAdded = new Set();
-				if (need && need in NEEDTRANS && NEED_TO_SERVICE_BUILDINGS[need]) {
-					const providers = NEED_TO_SERVICE_BUILDINGS[need];
-					if (!providers.some(bid => hasServiceBuilding.includes(bid))) {
-						suggestions.push({ type: 'service_building', need });
-					}
-				}
-				const addBuildingSuggestion = (g) => {
-					if (!hasRecipeBuilding.includes(g) && !buildingGoodsAdded.has(g) && isIngredientAvailable(g, rawSet)) {
-						buildingGoodsAdded.add(g);
-						suggestions.push({ type: 'building', good: g });
-					}
-				};
-				if (!hasRecipeBuilding.includes(goodName)) {
-					suggestions.push({ type: 'building', good: goodName });
-					buildingGoodsAdded.add(goodName);
-				}
-				good.ingredient_sets.forEach((group, i) => {
-					group.filter(ing => !isRawResource(ing)).forEach(ing => {
-						if (isIngredientAvailable(ing, rawSet)) addBuildingSuggestion(ing);
-					});
-				});
-				good.ingredient_sets.forEach((group, i) => {
-					const satisfier = getFirstAvailableInGroup(group, rawSet);
-					if (satisfier) return;
-					const rawOptions = group.filter(ing => isRawResource(ing) && !rawSet.has(ing));
-					const transitionalOptions = group.filter(ing => !isRawResource(ing) && !isIngredientAvailable(ing, rawSet));
-					if (rawOptions.length > 0) {
-						const colorAlpha = INGREDIENT_GROUP_COLORS_ALPHA[i] || INGREDIENT_GROUP_COLORS_ALPHA[0];
-						suggestions.push({ type: 'raw', icons: rawOptions, colorAlpha });
-					} else if (transitionalOptions.length > 0) {
-						transitionalOptions.forEach(ing => {
-							if (!hasRecipeBuilding.includes(ing) && buildingGoodsAdded.has(ing)) {
-								buildingGoodsAdded.add(ing);
-								suggestions.push({ type: 'building', good: ing });
-							}
-							const hasBothBuildings = hasRecipeBuilding.includes(goodName) && hasRecipeBuilding.includes(ing);
-							if (!hasBothBuildings) {
-								suggestions.push({ type: 'trader', good: ing });
-							}
-						});
-					}
-				});
-				return suggestions;
-			};
-
-			const getSortedNeeds = (activeSpecies, currentRawResources, hasRecipeBuilding = [], hasServiceBuilding = []) => {
-				const isNeedRowDimmed = (need) => {
-					if (!activeSpecies) return false;
-					const needSpecies = overlappingNeeds[need] || [];
-					return needSpecies.length > 0 && needSpecies.every(s => !activeSpecies.includes(s));
-				};
-				const getLookOutForCount = (need) => {
-					return getLookOutFor(NEEDTRANS[need] || need, currentRawResources, hasRecipeBuilding, need, hasServiceBuilding).length;
-				};
-				return [...NEEDS].sort((a, b) => {
-					const dimmedA = isNeedRowDimmed(a) ? 1 : 0;
-					const dimmedB = isNeedRowDimmed(b) ? 1 : 0;
-					if (dimmedA !== dimmedB) return dimmedA - dimmedB;
-					const rawsA = getMinRawsToAdd(NEEDTRANS[a] || a, currentRawResources);
-					const rawsB = getMinRawsToAdd(NEEDTRANS[b] || b, currentRawResources);
-					if (rawsA !== rawsB) {
-						if (rawsA === Infinity) return 1;
-						if (rawsB === Infinity) return -1;
-						return rawsA - rawsB;
-					}
-					const lookOutA = getLookOutForCount(a);
-					const lookOutB = getLookOutForCount(b);
-					if (lookOutA !== lookOutB) return lookOutA - lookOutB;
-					const speciesA = (overlappingNeeds[a] || []).length;
-					const speciesB = (overlappingNeeds[b] || []).length;
-					return speciesB - speciesA;
-				});
-			};
-
-			const IngredientTree = ({ goodName, currentRawResources, handleIconClick, depth = 0 }) => {
-				const rawSet = new Set(currentRawResources);
-				const good = GOODS[goodName];
-				if (!good || !good.ingredient_sets || good.ingredient_sets.length === 0) return null;
-
-				const sets = good.ingredient_sets;
-				const satisfiers = sets.map(group => getFirstAvailableInGroup(group, rawSet));
+			const GoalRow = ({ goal, have, serviceBuildings, onSelect, onToggleProducing, onToggleRaw, isSpeciesSelected }) => {
+				const providers = NEED_TO_SERVICE_BUILDINGS[goal.need] || [];
+				const raw = isRawResource(goal.good);
+				const made = have.producing.has(goal.good);
 				return (
-					<div className="ingredient-tree-container">
-						<div className="ingredient-tree-row" style={{ display: 'grid', gridTemplateColumns: `repeat(${sets.length}, 1fr)`, gap: 4 }}>
-							{sets.map((group, i) => {
-								const satisfier = satisfiers[i];
-								const rawCheckedInGroup = group.filter(ing => isRawResource(ing) && rawSet.has(ing));
-								const rawAltCount = rawCheckedInGroup.length - 1;
-								const showRawAltCount = rawAltCount > 0;
-								const rawTooltip = showRawAltCount
-									? rawCheckedInGroup.map(ing => GOODS[ing]?.displayName || ing).join(', ')
-									: null;
-								const color = INGREDIENT_GROUP_COLORS_ALPHA[i] || INGREDIENT_GROUP_COLORS_ALPHA[0];
-								return (
-									<div
-										key={i}
-										className="ingredient-group-box"
-										style={{ backgroundColor: color }}
-										onClick={() => satisfier && handleIconClick(satisfier)}
-									>
-										{satisfier ? (
-											<>
-												<span className="group-check"><i className="fa-solid fa-check"></i></span>
-												<span title={rawTooltip || (GOODS[satisfier] && GOODS[satisfier].displayName)} style={{ display: 'inline-flex', alignItems: 'center' }}>
-													{GOODS[satisfier] && (
-														<img
-															src={GOODS[satisfier].icon_path}
-															alt={GOODS[satisfier].displayName}
-															onClick={(e) => { e.stopPropagation(); handleIconClick(satisfier); }}
-														/>
-													)}
-													{showRawAltCount && <span className="ingredient-group-raw-alt">+{rawAltCount}</span>}
-												</span>
-											</>
-										) : null}
-									</div>
-								);
-							})}
-						</div>
-						<div className="ingredient-tree-columns" style={{ display: 'grid', gridTemplateColumns: `repeat(${sets.length}, 1fr)`, gap: 8 }}>
-							{sets.map((group, i) => {
-								const satisfier = satisfiers[i];
-								return (
-									<div key={i} className="ingredient-tree-column">
-										{satisfier && !isRawResource(satisfier) && (
-											<IngredientTree
-												goodName={satisfier}
-												currentRawResources={currentRawResources}
-												handleIconClick={handleIconClick}
-												depth={depth + 1}
-											/>
-										)}
-									</div>
-								);
-							})}
-						</div>
+					<div className="suggestor-goal">
+						<GoodIcon name={goal.good} onSelect={onSelect} />
+						<span className="suggestor-goal-name">
+							{GOODS[goal.good].displayName}
+							<span>
+								{goal.species.filter(isSpeciesSelected).map(s => (
+									<img key={s} className="suggestor-species" src={SPECIES_ICONS[s]} alt={s} title={s} />
+								))}
+								{goal.quest && <span className="suggestor-tag">wanted</span>}
+								{goal.neededFor.length > 0 && (
+									<span className="suggestor-for">needed for {goal.neededFor.map(good => (
+										<img key={good} className="suggestor-species" src={GOODS[good].icon_path}
+											alt={GOODS[good].displayName} title={GOODS[good].displayName} />
+									))}</span>
+								)}
+							</span>
+						</span>
+						{!raw && (!made || openSlots(goal.good, have).length > 0) && <IngredientSlots good={goal.good} have={have} onSelect={onSelect} />}
+						{providers.length > 0 && !providers.some(id => serviceBuildings.includes(id)) && (
+							<span className="suggestor-tag" title={providers.map(id => BUILDINGS[id].displayName).join(', ')}>
+								needs service building
+							</span>
+						)}
+						{raw
+							? <MakingCheckbox good={goal.good} checked={have.raws.has(goal.good)} onToggle={onToggleRaw} label="have" />
+							: <MakingCheckbox good={goal.good} checked={made} onToggle={onToggleProducing} />}
 					</div>
 				);
 			};
 
-			const SuggestorContent = () => {
-				const savedSuggestorState = loadSavedState();
+			// Ingredient slots of `good` that nothing you have or produce fills
+			const openSlots = (good, have) => GOODS[good].ingredient_sets
+				.filter(group => !group.some(ing => have.raws.has(ing) || have.producing.has(ing)));
+
+			// Least of `ing` that any building needs for one unit of `good`
+			const amountPerUnit = (good, ing) => Math.min(...Object.values(BUILDINGS).flatMap(b => b.recipes)
+				.filter(r => r.ingredients && r.product.name === good)
+				.flatMap(r => r.ingredients.flat().filter(i => i.name === ing).map(i => i.amount / r.product.amount)));
+
+			// Everything that could fill an open slot of `good`, so picking any one of a slot's options removes
+			// the rest. Used by more recipes first, then the one a recipe needs less of
+			const prerequisitesOf = (good, have, usage) => isRawResource(good) ? []
+				: [...new Set(openSlots(good, have).flat())].sort((a, b) =>
+					(usage[b] || 0) - (usage[a] || 0) || amountPerUnit(good, a) - amountPerUnit(good, b) || a.localeCompare(b));
+
+			const SuggestorContent = ({ onSelect }) => {
+				const saved = loadSavedState();
 				const speciesNames = Object.keys(SPECIES);
-				const recipeBuildingGoods = [...TRANSITIONAL_FOR_NEEDED, ...NEEDED_GOODS, ...OTHER_GOODS];
-				const savedSuggestorSpecies = Array.isArray(savedSuggestorState.suggestorSpecies)
-					? savedSuggestorState.suggestorSpecies.filter(species => speciesNames.includes(species)).slice(0, MAX_SPECIES)
-					: [];
-				const [currentRawResources, setCurrentRawResources] = useState(Array.isArray(savedSuggestorState.suggestorRawResources)
-					? savedSuggestorState.suggestorRawResources.filter(resource => RAW_RESOURCES.includes(resource))
-					: []);
-				const [activeSpecies, setActiveSpecies] = useState(savedSuggestorSpecies.length ? savedSuggestorSpecies : null);
-				const [hasRecipeBuilding, setHasRecipeBuilding] = useState(Array.isArray(savedSuggestorState.suggestorRecipeBuildings)
-					? savedSuggestorState.suggestorRecipeBuildings.filter(good => recipeBuildingGoods.includes(good))
-					: []);
-				const [hasServiceBuilding, setHasServiceBuilding] = useState(Array.isArray(savedSuggestorState.suggestorServiceBuildings)
-					? savedSuggestorState.suggestorServiceBuildings.filter(building => SERVICE_BUILDINGS.includes(building))
-					: []);
+				const savedList = (key, isValid) => Array.isArray(saved[key]) ? saved[key].filter(isValid) : [];
 
-				useEffect(() => saveState({ suggestorRawResources: currentRawResources }), [currentRawResources]);
-				useEffect(() => saveState({ suggestorSpecies: activeSpecies || [] }), [activeSpecies]);
-				useEffect(() => saveState({ suggestorRecipeBuildings: hasRecipeBuilding }), [hasRecipeBuilding]);
-				useEffect(() => saveState({ suggestorServiceBuildings: hasServiceBuilding }), [hasServiceBuilding]);
+				const [rawResources, setRawResources] = useState(() => savedList('suggestorRawResources', r => RAW_RESOURCES.includes(r)));
+				const [species, setSpecies] = useState(() => savedList('suggestorSpecies', s => speciesNames.includes(s)).slice(0, MAX_SPECIES));
+				const [producing, setProducing] = useState(() => savedList('suggestorRecipeBuildings', g => TRANSITIONAL_GOODS.includes(g) || NEEDED_GOODS.includes(g)));
+				const [serviceBuildings, setServiceBuildings] = useState(() => savedList('suggestorServiceBuildings', b => SERVICE_BUILDINGS.includes(b)));
+				const [wanted, setWanted] = useState(() => savedList('suggestorGoals', g => WANTABLE_GOODS.includes(g)));
 
-				const handleRecipeBuildingChange = (good) => {
-					setHasRecipeBuilding(prev => prev.includes(good) ? prev.filter(g => g !== good) : [...prev, good]);
+				useEffect(() => saveState({ suggestorRawResources: rawResources }), [rawResources]);
+				useEffect(() => saveState({ suggestorSpecies: species }), [species]);
+				useEffect(() => saveState({ suggestorRecipeBuildings: producing }), [producing]);
+				useEffect(() => saveState({ suggestorServiceBuildings: serviceBuildings }), [serviceBuildings]);
+				useEffect(() => saveState({ suggestorGoals: wanted }), [wanted]);
+
+				const toggle = (setter, value, limit = Infinity) => setter(current => {
+					if (current.includes(value)) return current.filter(v => v !== value);
+					return current.length >= limit ? current : [...current, value];
+				});
+
+				const newSettlement = () => {
+					[setRawResources, setSpecies, setProducing, setServiceBuildings, setWanted].forEach(set => set([]));
 				};
 
-				const handleServiceBuildingChange = (buildingId) => {
-					setHasServiceBuilding(prev => prev.includes(buildingId) ? prev.filter(b => b !== buildingId) : [...prev, buildingId]);
-				};
+				const have = { raws: new Set(rawResources), producing: new Set(producing) };
+				const isSpeciesSelected = (s) => species.length === 0 || species.includes(s);
 
-				const handleCheckboxChange = (resource) => {
-					setCurrentRawResources(prev => {
-						if (prev.includes(resource)) {
-							return prev.filter(r => r !== resource);
-						} else {
-							return [...prev, resource];
-						}
+				const describe = (good) => {
+					const need = NEEDS.find(n => (NEEDTRANS[n] || n) === good);
+					const wantedBy = (need && overlappingNeeds[need]) || [];
+					return { good, need, species: wantedBy, quest: wanted.includes(good), neededFor: [] };
+				};
+				const isCovered = (good) => {
+					const providers = NEED_TO_SERVICE_BUILDINGS[describe(good).need];
+					return have.producing.has(good) && (!providers || providers.some(id => serviceBuildings.includes(id)));
+				};
+				const hasServiceBuilding = (good) => (NEED_TO_SERVICE_BUILDINGS[describe(good).need] || [])
+					.some(id => serviceBuildings.includes(id));
+				const selected = species.length ? species : speciesNames;
+				const demand = (good) => describe(good).species.filter(s => selected.includes(s)).length;
+				const price = (good) => GOODS[good].tradingSellValue;
+				const usage = {};
+				// Ticked as "making" but still short of an ingredient: its prerequisites stay on the list
+				const isStarved = (good) => have.producing.has(good) && openSlots(good, have).length > 0;
+				const candidates = [...new Set([...wanted, ...NEEDED_GOODS, ...producing])]
+					.filter(good => isStarved(good) || ((wanted.includes(good) || demand(good) > 0) && !isCovered(good)));
+				candidates.forEach(good => new Set(openSlots(good, have).flat()).forEach(ing => usage[ing] = (usage[ing] || 0) + 1));
+
+				// A starved good ranks as if it were not made yet
+				const missing = (good) => missingCount(good,
+					{ ...have, producing: new Set(producing.filter(other => other !== good)) });
+				const tier = (good) => wanted.includes(good) ? 0 : missing(good) === 0 ? 1 : 2;
+				const targets = candidates.sort((a, b) =>
+					tier(a) - tier(b)
+					|| (tier(a) === 1 ? 0 : missing(a) - missing(b))
+					|| demand(b) - demand(a)
+					|| openSlots(a, have).length - openSlots(b, have).length
+					|| hasServiceBuilding(b) - hasServiceBuilding(a)
+					|| price(b) - price(a)
+					|| a.localeCompare(b));
+
+				// Targets in rank order, each preceded by whatever has to be produced for it
+				const rows = new Map();
+				const place = (good, trail = []) => {
+					if (trail.includes(good)) return;
+					const prerequisites = prerequisitesOf(good, have, usage);
+					prerequisites.forEach(pre => place(pre, [...trail, good]));
+					if (!rows.has(good)) rows.set(good, describe(good));
+					prerequisites.forEach(pre => {
+						const row = rows.get(pre);
+						if (row && !row.neededFor.includes(good)) row.neededFor.push(good);
 					});
 				};
+				targets.forEach(good => place(good));
 
-				const handleSpeciesClick = (species) => {
-					setActiveSpecies(prev => {
-						if (!prev) return [species];
-						if (prev.includes(species)) {
-							const next = prev.filter(s => s !== species);
-							return next.length ? next : null;
-						}
-						if (prev.length >= MAX_SPECIES) return prev;
-						return [...prev, species];
-					});
-				};
+				const covered = producing.filter(isCovered).map(describe);
+				// Starved goods that are covered already show under "In production"
+				const todo = [...rows.values()].filter(row => !isCovered(row.good));
+				const unwanted = NEEDED_GOODS
+					.filter(good => !rows.has(good) && !have.producing.has(good) && !wanted.includes(good) && demand(good) === 0)
+					.sort((a, b) => missingCount(a, have) - missingCount(b, have) || price(b) - price(a) || a.localeCompare(b))
+					.map(describe);
 
-				const handleIconClick = (resource) => {
-					if (document.getElementById(resource)) document.getElementById(resource).click();
-				};
+				const goalRows = (goals) => goals.map(goal => (
+					<GoalRow key={goal.good} goal={goal} have={have} onSelect={onSelect}
+						serviceBuildings={serviceBuildings} isSpeciesSelected={isSpeciesSelected}
+						onToggleProducing={(good) => toggle(setProducing, good)}
+						onToggleRaw={(good) => toggle(setRawResources, good)} />
+				));
 
-				const isSpeciesLit = (species) => !activeSpecies || activeSpecies.includes(species);
-				const isNeedRowDimmed = (need) => {
-					if (!activeSpecies) return false;
-					const needSpecies = overlappingNeeds[need] || [];
-					return needSpecies.length > 0 && needSpecies.every(s => !activeSpecies.includes(s));
-				};
+				const checkbox = (key, checked, onChange, icon, label) => (
+					<label key={key} className="suggestor-raw-resource">
+						<input type="checkbox" checked={checked} onChange={onChange} />
+						<img src={icon} alt="" />
+						<span>{label}</span>
+					</label>
+				);
+				const goodCheckboxes = (goods, list, setter) => goods.map(g =>
+					checkbox(g, list.includes(g), () => toggle(setter, g), GOODS[g].icon_path, GOODS[g].displayName));
+				// One box per "I want" row, also ticked by "making" in the middle column.
+				// Unticking takes back "making" first, so a misclick there can be undone here.
+				const wantedCheckboxes = (goods) => goods.map(g => {
+					const making = have.producing.has(g);
+					return checkbox(g, making || wanted.includes(g), () => toggle(making ? setProducing : setWanted, g),
+						GOODS[g].icon_path, GOODS[g].displayName);
+				});
 
 				return (
-					<div>
-						<div className="ats-container icon-grid" style={{ maxWidth: '1200px', marginBottom: '15px' }}>
+					<div className="suggestor">
+						<div className="ats-container icon-grid">
 							<div className="grid-header ats-infobox-header-title">Species</div>
 							<div className="icon-grid-wrapper">
 								<div className="icon-row header-row">
-									{speciesNames.map(species => (
-										<div
-											key={species}
-											className={`ats-single-ingredient-icon icon${isSpeciesLit(species) ? '' : ' icon-inactive'}`}
-											onClick={() => handleSpeciesClick(species)}
-											style={{ cursor: 'pointer' }}
-										>
-											<img src={SPECIES_ICONS[species]} alt={species} title={species} />
+									{speciesNames.map(s => (
+										<div key={s} className={`ats-single-ingredient-icon icon${isSpeciesSelected(s) ? '' : ' icon-inactive'}`}
+											onClick={() => toggle(setSpecies, s, MAX_SPECIES)}>
+											<img src={SPECIES_ICONS[s]} alt={s} title={s} />
 										</div>
 									))}
 								</div>
+								<button className="reset-state-button" onClick={newSettlement}>New settlement</button>
 							</div>
 						</div>
-						<div className="ats-container icon-grid suggestor-main" style={{ maxWidth: '1200px', display: 'flex', flexDirection: 'row', gap: '20px', alignItems: 'flex-start' }}>
-							<div style={{ flex: '0 0 auto', minWidth: '220px', textAlign: 'left' }}>
-								<div className="grid-header ats-infobox-header-title">Raw resources</div>
-								<div className="icon-grid-wrapper">
-									<div style={{ display: 'flex', flexDirection: 'column', padding: '8px 0' }}>
-										{RAW_RESOURCES.map(resource => (
-											<label key={resource} className="suggestor-raw-resource">
-												<input
-													type="checkbox"
-													checked={currentRawResources.includes(resource)}
-													onChange={() => handleCheckboxChange(resource)}
-												/>
-												{GOODS[resource] && (
-													<img
-														src={GOODS[resource].icon_path}
-														alt={GOODS[resource].displayName}
-														title={GOODS[resource].displayName}
-														onClick={() => handleIconClick(resource)}
-													/>
-												)}
-												<span>{GOODS[resource] ? GOODS[resource].displayName : resource}</span>
-											</label>
-										))}
+						<div className="suggestor-columns">
+							<div className="ats-container icon-grid suggestor-side suggestor-side-wide">
+								<div className="grid-header ats-infobox-header-title">I have</div>
+								<div className="icon-grid-wrapper suggestor-have">
+									<div>
+										<div className="suggestor-section">Resources on the map</div>
+										{goodCheckboxes(RAW_RESOURCES, rawResources, setRawResources)}
+									</div>
+									<div>
+										<div className="suggestor-section">Intermediate goods</div>
+										{goodCheckboxes(INTERMEDIATE_GOODS, producing, setProducing)}
+										<div className="suggestor-section">Service buildings</div>
+										{SERVICE_BUILDINGS.map(id => checkbox(id, serviceBuildings.includes(id),
+											() => toggle(setServiceBuildings, id), BUILDINGS[id].icon, BUILDINGS[id].displayName))}
 									</div>
 								</div>
 							</div>
-							<div style={{ flex: '1 1 auto', minWidth: '300px' }} className="suggestor-suggested-need">
-								<div className="grid-header ats-infobox-header-title">Suggested Need</div>
-								<div className="icon-grid-wrapper">
-									<table className="data-table suggestor-data-table">
-										<thead>
-											<tr>
-												<th>Needed Good</th>
-												<th>Species</th>
-												<th>Look out for</th>
-											</tr>
-										</thead>
-										<tbody>
-											{getSortedNeeds(activeSpecies, currentRawResources, hasRecipeBuilding, hasServiceBuilding).map(need => (
-												<tr key={need} className={isNeedRowDimmed(need) ? 'suggestor-row-dimmed' : ''}>
-													<td>
-														<img
-															src={SPECIES_ICONS[need] || (NEEDTRANS[need] && GOODS[NEEDTRANS[need]] && GOODS[NEEDTRANS[need]].icon_path)}
-															alt={need}
-															style={{ maxWidth: '60px', maxHeight: '60px', margin: '10px' }}
-															onClick={() => handleIconClick(NEEDTRANS[need] || need)}
-														/>
-														{need}
-														<IngredientTree
-															goodName={NEEDTRANS[need] || need}
-															currentRawResources={currentRawResources}
-															handleIconClick={handleIconClick}
-														/>
-													</td>
-													<td>
-														{overlappingNeeds[need] && overlappingNeeds[need].map((species) => (
-															<div key={species} className={!isSpeciesLit(species) ? 'suggestor-dimmed' : ''}>
-																<img onClick={() => handleIconClick(species)} alt={species} src={SPECIES_ICONS[species]} width="30" height="30"/> <span>{species}</span>
-															</div>
-														))}
-													</td>
-													<td>
-														{getLookOutFor(NEEDTRANS[need] || need, currentRawResources, hasRecipeBuilding, need, hasServiceBuilding).map((s, idx) => (
-															<div key={idx} className="look-out-for-item">
-																{s.type === 'service_building' ? (
-																	<>
-																		<span>Building to provide </span>
-																		{SPECIES_ICONS[s.need] && (
-																			<img
-																				src={SPECIES_ICONS[s.need]}
-																				alt={s.need}
-																				title={s.need}
-																				width="24"
-																				height="24"
-																				onClick={() => handleIconClick(NEEDTRANS[s.need] || s.need)}
-																				style={{ cursor: 'pointer', verticalAlign: 'middle', marginRight: 4 }}
-																			/>
-																		)}
-																	</>
-																) : s.type === 'building' ? (
-																	<>
-																		<span>Building with a </span>
-																		{GOODS[s.good] && (
-																			<img
-																				src={GOODS[s.good].icon_path}
-																				alt={GOODS[s.good].displayName}
-																				title={GOODS[s.good].displayName}
-																				width="24"
-																				height="24"
-																				onClick={() => handleIconClick(s.good)}
-																				style={{ cursor: 'pointer', verticalAlign: 'middle', marginRight: 4 }}
-																			/>
-																		)}
-																		<span> recipe</span>
-																	</>
-																) : s.type === 'raw' ? (
-																	<span
-																		className="look-out-for-raw-group"
-																		style={{ backgroundColor: s.colorAlpha }}
-																	>
-																		<span>One of </span>
-																		{s.icons.filter(ing => GOODS[ing]).map(ing => (
-																			<img
-																				key={ing}
-																				src={GOODS[ing].icon_path}
-																				alt={GOODS[ing].displayName}
-																				title={GOODS[ing].displayName}
-																				width="24"
-																				height="24"
-																				onClick={() => handleIconClick(ing)}
-																				style={{ cursor: 'pointer', verticalAlign: 'middle', margin: '0 1px' }}
-																			/>
-																		))}
-																	</span>
-																) : (
-																	<>
-																		{GOODS[s.good] && (
-																			<img
-																				src={GOODS[s.good].icon_path}
-																				alt={GOODS[s.good].displayName}
-																				title={GOODS[s.good].displayName}
-																				width="24"
-																				height="24"
-																				onClick={() => handleIconClick(s.good)}
-																				style={{ cursor: 'pointer', verticalAlign: 'middle', marginRight: 4 }}
-																			/>
-																		)}
-																		<span>for sale at a trader</span>
-																	</>
-																)}
-															</div>
-														))}
-													</td>
-												</tr>
-											))}
-										</tbody>
-									</table>
+							<div className="ats-container icon-grid suggestor-main">
+								<div className="grid-header ats-infobox-header-title">What to do</div>
+								<div className="icon-grid-wrapper suggestor-goals">
+									<div className="suggestor-note">green = you have it · red = missing</div>
+									{goalRows(todo)}
+									{covered.length > 0 && (
+										<details className="suggestor-group" open>
+											<summary>In production ({covered.length})</summary>
+											{goalRows(covered)}
+										</details>
+									)}
+									{unwanted.length > 0 && (
+										<details className="suggestor-group">
+											<summary>Not needed by your species ({unwanted.length})</summary>
+											{goalRows(unwanted)}
+										</details>
+									)}
 								</div>
 							</div>
-							<div style={{ flex: '0 0 auto', minWidth: '220px', textAlign: 'left' }}>
-								<div className="grid-header ats-infobox-header-title">Have Recipe Building</div>
-								<div className="icon-grid-wrapper">
-									<div style={{ display: 'flex', flexDirection: 'column', padding: '8px 0' }}>
-										<div style={{ fontWeight: 600, marginBottom: 4 }}>Transitional</div>
-										{TRANSITIONAL_FOR_NEEDED.map(good => (
-											<label key={good} className="suggestor-raw-resource">
-												<input
-													type="checkbox"
-													checked={hasRecipeBuilding.includes(good)}
-													onChange={() => handleRecipeBuildingChange(good)}
-												/>
-												{GOODS[good] && (
-													<img
-														src={GOODS[good].icon_path}
-														alt={GOODS[good].displayName}
-														title={GOODS[good].displayName}
-														onClick={() => handleIconClick(good)}
-														style={{ cursor: 'pointer' }}
-													/>
-												)}
-												<span>{GOODS[good] ? GOODS[good].displayName : good}</span>
-											</label>
-										))}
-										<div style={{ fontWeight: 600, marginTop: 12, marginBottom: 4 }}>Needed goods</div>
-										{NEEDED_GOODS.map(good => (
-											<label key={good} className="suggestor-raw-resource">
-												<input
-													type="checkbox"
-													checked={hasRecipeBuilding.includes(good)}
-													onChange={() => handleRecipeBuildingChange(good)}
-												/>
-												{GOODS[good] && (
-													<img
-														src={GOODS[good].icon_path}
-														alt={GOODS[good].displayName}
-														title={GOODS[good].displayName}
-														onClick={() => handleIconClick(good)}
-														style={{ cursor: 'pointer' }}
-													/>
-												)}
-												<span>{GOODS[good] ? GOODS[good].displayName : good}</span>
-											</label>
-										))}
-										<div style={{ fontWeight: 600, marginTop: 12, marginBottom: 4 }}>Service Buildings</div>
-										{SERVICE_BUILDINGS.map(bid => (
-											<label key={bid} className="suggestor-raw-resource">
-												<input
-													type="checkbox"
-													checked={hasServiceBuilding.includes(bid)}
-													onChange={() => handleServiceBuildingChange(bid)}
-												/>
-												{BUILDINGS[bid] && (
-													<img
-														src={BUILDINGS[bid].icon}
-														alt={BUILDINGS[bid].displayName}
-														title={BUILDINGS[bid].displayName}
-														style={{ cursor: 'pointer' }}
-													/>
-												)}
-												<span>{BUILDINGS[bid] ? BUILDINGS[bid].displayName : bid}</span>
-											</label>
-										))}
-										<div style={{ fontWeight: 600, marginTop: 12, marginBottom: 4 }}>Other</div>
-										{OTHER_GOODS.map(good => (
-											<label key={good} className="suggestor-raw-resource">
-												<input
-													type="checkbox"
-													checked={hasRecipeBuilding.includes(good)}
-													onChange={() => handleRecipeBuildingChange(good)}
-												/>
-												{GOODS[good] && (
-													<img
-														src={GOODS[good].icon_path}
-														alt={GOODS[good].displayName}
-														title={GOODS[good].displayName}
-														onClick={() => handleIconClick(good)}
-														style={{ cursor: 'pointer' }}
-													/>
-												)}
-												<span>{GOODS[good] ? GOODS[good].displayName : good}</span>
-											</label>
-										))}
+							<div className="ats-container icon-grid suggestor-side suggestor-side-wide">
+								<div className="grid-header ats-infobox-header-title">I want</div>
+								<div className="icon-grid-wrapper suggestor-have">
+									<div>
+										<div className="suggestor-section">Intermediate goods</div>
+										{wantedCheckboxes(INTERMEDIATE_GOODS)}
+										<div className="suggestor-section">Other</div>
+										{wantedCheckboxes(OTHER_GOODS)}
+									</div>
+									<div>
+										<div className="suggestor-section">Needed goods</div>
+										{wantedCheckboxes(NEEDED_GOODS)}
 									</div>
 								</div>
 							</div>
@@ -1475,27 +1068,10 @@
 			};
 
 			// Best buildings for the species selected in the Species Needs grid above
-			const BestBuildings = () => {
-				const [species, setSpecies] = useState(window.currentSpeciesSelection || []);
+			const BestBuildings = ({ activeSpecies: species, onSelect }) => {
 				const [includeFlawless, setIncludeFlawless] = useState(loadSavedState().includeFlawless === true);
 
-				useEffect(() => {
-					const handler = (e) => setSpecies(e.detail || []);
-					window.addEventListener('speciesSelection', handler);
-					return () => window.removeEventListener('speciesSelection', handler);
-				}, []);
-
 				useEffect(() => saveState({ includeFlawless }), [includeFlawless]);
-
-				// Toggle through the Species Needs grid so both stay in sync
-				const toggleSpecies = (name) => {
-					const gridIcon = document.getElementById(name);
-					if (gridIcon) gridIcon.click();
-				};
-
-				const handleIconClick = (iconName) => {
-					document.getElementById(iconName).click();
-				};
 
 				const ranked = FORMATTED_BUILDINGS
 					.filter(item => (includeFlawless || !item.building.startsWith('Flawless '))
@@ -1516,7 +1092,7 @@
 								{Object.keys(SPECIES).map(s => (
 									<img key={s} src={SPECIES_ICONS[s]} alt={s} title={s}
 										className={`affinity-portrait${species.includes(s) ? ' affinity-active' : ''}`}
-										onClick={() => toggleSpecies(s)} />
+										onClick={() => onSelect(s)} />
 								))}
 								<button type="button"
 									aria-pressed={includeFlawless}
@@ -1567,7 +1143,7 @@
 												</td>
 												<td>
 													{item.products.map((productItem, productIndex) => (
-													  <div key={productIndex}><img onClick={() => handleIconClick(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}
+													  <div key={productIndex}><img onClick={() => onSelect(productItem.name)} alt={goodLabel(productItem.name)} src={productItem.icon_path} width="30" height="30"/> {goodLabel(productItem.name)} {productItem.grade ? "(" + productItem.grade + ")" : ""}
 														{productLikedBy(productItem.name, species).map(s => (
 															<img key={s} src={SPECIES_ICONS[s]} alt={s} title={`${s}s need this`} className="liked-badge"/>
 														))}
@@ -1576,7 +1152,7 @@
 												</td>
 												<td>
 													{item.cost.map((costItem, costIndex) => (
-													  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => handleIconClick(costItem.name)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
+													  <div key={costIndex}>{costItem.amount} <img alt={costItem.name} onClick={() => onSelect(costItem.id)} src={costItem.icon_path} width="30" height="30"/> {costItem.name}</div>
 													))}
 												</td>
 											</tr>
@@ -1590,17 +1166,18 @@
 			};
 
 			const TABS = [
-				{ id: 'buildings-table', label: 'Buildings', content: <DataTable /> },
-				{ id: 'overlapping-needs', label: 'Needs Info', content: <OverlappingNeeds /> },
-				{ id: 'suggestor', label: 'Suggestor', content: <SuggestorContent /> },
-				{ id: 'best-buildings', label: 'Best Buildings', content: <BestBuildings /> },
+				{ id: 'buildings-table', label: 'Buildings', Component: DataTable },
+				{ id: 'overlapping-needs', label: 'Needs Info', Component: OverlappingNeeds },
+				{ id: 'suggestor', label: 'Suggestor', Component: SuggestorContent },
+				{ id: 'best-buildings', label: 'Best Buildings', Component: BestBuildings },
 			];
 
-			const TabsComponent = () => {
+			const TabsComponent = (shared) => {
 				const savedActiveTab = loadSavedState().activeTab;
 				const [activeTab, setActiveTab] = useState(TABS.some(tab => tab.id === savedActiveTab) ? savedActiveTab : TABS[0].id);
 
 				useEffect(() => saveState({ activeTab }), [activeTab]);
+				const { Component } = TABS.find(tab => tab.id === activeTab);
 
 				return (
 					<div>
@@ -1619,14 +1196,85 @@
 							<button type="button" className="state-reset" onClick={resetSavedState}>Reset saved state</button>
 						</div>
 						<div className="tab-content">
-							{TABS.find(tab => tab.id === activeTab).content}
+							<Component {...shared} />
 						</div>
 					</div>
 				);
 			};
 
-			// Replace ReactDOM.render with this:
-			ReactDOM.render(<TabsComponent />, document.querySelector("#block_2"));
+			// --- Saved selections, validated because names can disappear in a data update ---
+			const ALL_CATEGORIES = Object.keys(PER_CAT);
+
+			const savedIngredient = () => {
+				const name = loadSavedState().activeIngredient;
+				return name in GOODS ? name : null;
+			};
+
+			const savedSpecies = () => {
+				const species = loadSavedState().species;
+				return Array.isArray(species) ? species.filter(name => name in SPECIES).slice(0, MAX_SPECIES) : [];
+			};
+
+			const savedCategories = () => {
+				const categories = loadSavedState().activeCategories;
+				if (!Array.isArray(categories)) return ALL_CATEGORIES;
+				const renamed = categories.map(category =>
+					['Resource Gathering', 'Extraction Building'].includes(category) ? 'Resource Acquisition' : category);
+				return [...new Set(renamed)].filter(category => ALL_CATEGORIES.includes(category));
+			};
+
+			// Owns every selection that more than one component reads or changes
+			const App = () => {
+				const [activeIngredient, setActiveIngredient] = useState(savedIngredient);
+				const [reverseIngredients, setReverseIngredients] = useState(() => loadSavedState().reverseIngredients === true);
+				const [activeSpecies, setActiveSpecies] = useState(savedSpecies);
+				const [activeCats, setActiveCats] = useState(savedCategories);
+
+				useEffect(() => saveState({ activeIngredient }), [activeIngredient]);
+				useEffect(() => saveState({ reverseIngredients }), [reverseIngredients]);
+				useEffect(() => saveState({ species: activeSpecies }), [activeSpecies]);
+				useEffect(() => saveState({ activeCategories: activeCats }), [activeCats]);
+
+				const toggleIngredient = (name) => {
+					setActiveIngredient(current => current === name ? null : name);
+					setActiveCats(ALL_CATEGORIES);  // so no matching building stays hidden
+				};
+
+				const toggleSpecies = (name) => {
+					setActiveSpecies(current => {
+						if (current.includes(name)) return current.filter(species => species !== name);
+						return current.length >= MAX_SPECIES ? current : [...current, name];
+					});
+				};
+
+				// A click on any icon: a species, a need or a good
+				const select = (name) => {
+					if (name in SPECIES) return toggleSpecies(name);
+					const good = NEEDTRANS[name] || name;
+					if (good in GOODS) toggleIngredient(good);
+				};
+
+				const panels = {
+					ingredients: <IngredientGrid rows={9} columns={8} activeElement={activeIngredient}
+						reverseIngredients={reverseIngredients} onSelect={select} onReverseChange={setReverseIngredients} />,
+					needs: <NeedsGrid rows={4} columns={7} activeSpecies={activeSpecies} onSelect={select} />,
+				};
+
+				return (
+					<React.Fragment>
+						<div className="container-block" id="block_1">
+							<DraggableContainer panels={panels} />
+						</div>
+						<hr/>
+						<div className="container-block" id="block_2">
+							<TabsComponent activeIngredient={activeIngredient} activeSpecies={activeSpecies}
+								activeCats={activeCats} setActiveCats={setActiveCats} onSelect={select} />
+						</div>
+					</React.Fragment>
+				);
+			};
+
+			ReactDOM.render(<App />, document.querySelector("#app"));
         </script>
     </div>
 </body>

@@ -740,117 +740,132 @@ input:checked + .slider:before {
 	cursor: pointer;
 }
 
-.suggestor-dimmed img {
-	opacity: 0.2;
+/* Suggestor */
+.suggestor {
+	max-width: 1440px;
+	margin: 0 auto;
+	color: var(--ats-default, white);
+	font-family: var(--ats-body), sans-serif;
+	font-size: 11pt;
 }
 
-.suggestor-dimmed span {
-	opacity: 0.5;
-	font-style: italic;
+/* three columns side by side; they shrink instead of wrapping out of view */
+.suggestor-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 400px) minmax(0, 1fr) minmax(0, 400px);
+	align-items: start;
+	gap: 12px;
 }
 
-table.data-table tr.suggestor-row-dimmed td {
-	opacity: 0.5;
-	font-style: italic;
-}
-
-table.data-table tr.suggestor-row-dimmed td img {
-	opacity: 0.2;
-}
-
-/* Ingredient tree checkboxes */
-.ingredient-tree-container {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	margin-top: 6px;
-}
-
-.ingredient-tree-row {
-	display: flex;
-	align-items: flex-start;
-	gap: 4px;
-}
-
-.ingredient-tree-columns {
-	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-}
-
-.ingredient-tree-column {
+.suggestor .suggestor-side,
+.suggestor .suggestor-main {
 	min-width: 0;
+	text-align: left;
+}
+
+.suggestor-have {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+	align-items: start;
+}
+
+.suggestor-section {
+	color: var(--ats-gold, #a79372);
+	font-weight: 600;
+	margin: 8px 0 4px;
+}
+
+/* each column scrolls on its own, so icons and text keep the size used elsewhere */
+.suggestor-columns .icon-grid-wrapper {
+	max-height: calc(100vh - 80px);
+	overflow: hidden auto;
+	scrollbar-color: var(--ats-gold, #a79372) transparent;
+}
+
+.suggestor summary {
+	cursor: pointer;
+	color: var(--ats-gold, #a79372);
+	padding: 3px 0;
+}
+
+.suggestor-goal {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	border-bottom: 1px solid #4a3f2a;
+	padding: 8px 0;
+}
+
+.suggestor-goal-name {
 	display: flex;
 	flex-direction: column;
-	align-items: stretch;
+	width: 150px;
+	letter-spacing: 0.10em;
 }
 
-.ingredient-tree-column > .ingredient-tree-container {
-	margin-top: 4px;
-}
-
-.ingredient-group-box {
-	display: inline-flex;
-	align-items: center;
-	gap: 2px;
-	padding: 2px 4px;
-	border-radius: 3px;
-	min-width: 28px;
-	height: 28px;
-	box-sizing: border-box;
-}
-
-.ingredient-group-box .group-check {
-	color: #15cf00;
-	font-size: 14px;
-}
-
-.ingredient-group-box img {
-	width: 24px;
-	height: 24px;
+.suggestor img.suggestor-good {
+	width: 30px;
+	height: 30px;
+	border: 0 solid transparent;
+	border-image-source: url(../img/FRAME_Tex_Square_Big_1.png);
+	border-image-width: auto;
+	border-image-slice: 7 fill;
+	border-image-outset: 2px;
+	border-width: 4px;
 	cursor: pointer;
 }
 
-.ingredient-group-raw-alt {
-	font-size: 10px;
-	opacity: 0.85;
-	margin-left: 2px;
+.suggestor img.suggestor-species {
+	width: 24px;
+	height: 24px;
+	margin-right: 2px;
 }
 
-.look-out-for-item {
-	margin: 4px 0;
-	font-size: 10pt;
-	line-height: 1.5;
-}
-
-.look-out-for-raw-group {
+.suggestor-slot {
 	display: inline-flex;
 	align-items: center;
-	gap: 2px;
-	padding: 2px 4px;
+	gap: 6px;
+	border: 1px solid;
+	border-radius: 4px;
+	padding: 4px 6px;
+}
+
+.suggestor-ready {
+	border-color: #15cf0099;
+}
+
+.suggestor-missing {
+	border-color: #eb4d4b;
+	background: #eb4d4b22;
+}
+
+.suggestor-tag {
+	font-size: 10pt;
+	border: 1px solid var(--ats-gold, #a79372);
 	border-radius: 3px;
+	padding: 0 4px;
 }
 
-.need-missing-count {
-	font-size: 0.9em;
-	opacity: 0.85;
+.suggestor-making {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	font-size: 10pt;
+	cursor: pointer;
 }
 
-.suggestor-main.ats-container {
-	padding-left: 4px;
-	padding-right: 4px;
-	border-image-outset: 0px 2px 0px 2px;
+.suggestor-for {
+	font-size: 9pt;
+	letter-spacing: normal;
+	opacity: 0.75;
 }
 
-.suggestor-data-table {
-	padding-left: 4px;
-	padding-right: 4px;
-}
-
-.suggestor-data-table th,
-.suggestor-data-table td {
-	padding-left: 6px;
-	padding-right: 6px;
+.suggestor-note {
+	font-size: 11pt;
+	opacity: 0.75;
 }
 
 /* Legend */
@@ -876,14 +891,14 @@ table.data-table tr.suggestor-row-dimmed td img {
 
 /* Font awesome icons */
 
-h1 > a > .svg-inline--fa {
+h1 > a > .fa-github {
     font-size: 20pt;
     color: var(--ats-gold, #a79372);
     float: right;
     padding: 10px 15px 0px 0px
 }
 
-h1 > a > .svg-inline--fa:hover {
+h1 > a > .fa-github:hover {
     color: var(--ats-default, #e0e0d0);
 }
 
